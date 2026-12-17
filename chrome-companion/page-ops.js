@@ -1,0 +1,26 @@
+"use strict";
+// Fixed operation set executed in an isolated DevTools world; never evaluates model-supplied code.
+async function pageOperation(op,a,scope){
+ if(location.origin!==scope)throw Error("Page origin changed.");
+ const markerId="cursor-companion-agent-pointer";
+ const remove=()=>document.getElementById(markerId)?.remove();
+ const visible=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none";};
+ const label=e=>(e.getAttribute("aria-label")||Array.from(e.labels||[]).map(l=>l.innerText).join(" ")||e.innerText||e.getAttribute("placeholder")||"").slice(0,160);
+ const opt=o=>({index:o.index,label:(o.label||o.textContent||"").slice(0,160),selected:!!o.selected,disabled:!!o.disabled||!!(o.parentElement?.tagName==="OPTGROUP"&&o.parentElement.disabled)});
+ if(op==="hide"){remove();return true;}
+ if(op==="inspect"){const controls=[...document.querySelectorAll("button,a,input,textarea,select,[role=button]")].filter(e=>e.id!==markerId&&visible(e)).slice(0,60).map(e=>({tag:e.tagName.toLowerCase(),id:e.id||null,name:e.getAttribute("name"),label:label(e),type:e.type||null,disabled:!!e.matches(":disabled"),readOnly:typeof e.readOnly==="boolean"?e.readOnly:null,checked:["checkbox","radio"].includes(e.type)?!!e.checked:null,options:e.tagName==="SELECT"?Array.from(e.options).slice(0,100).map(opt):null}));return{title:document.title,text:(document.body?.innerText||"").slice(0,10000),controls};}
+ if(op==="assert")return{passed:(document.body?.innerText||"").includes(a.expected),expected:a.expected};
+ if(typeof a.selector!=="string"||!a.selector.trim()||a.selector.length>300)throw Error("Use a unique observed CSS selector.");
+ const matches=document.querySelectorAll(a.selector);if(matches.length!==1)throw Error("Selector must identify exactly one control.");const e=matches[0];if(!visible(e)||e.matches(":disabled"))throw Error("Control is hidden or disabled.");
+ const sensitive=e.tagName==="INPUT"&&["password","file","hidden"].includes(e.type)||/password|one-time-code|cc-|current-password/i.test(e.getAttribute("autocomplete")||"");
+ if(sensitive)throw Error("Credential, payment and host file controls are not available.");
+ e.scrollIntoView({block:"center",inline:"center",behavior:"instant"});const r=e.getBoundingClientRect(),x=Math.max(0,Math.min(innerWidth-1,r.left+r.width/2)),y=Math.max(0,Math.min(innerHeight-1,r.top+r.height/2));const hit=document.elementFromPoint(x,y);if(!hit||!(hit===e||e.contains(hit)))throw Error("Target is obscured; inspect the page again.");
+ // Own noninteractive marker: separate from the OS cursor, expires automatically.
+ let host=document.getElementById(markerId);if(host&&!host.shadowRoot){host.remove();host=null;}if(!host){host=document.createElement("div");host.id=markerId;host.setAttribute("aria-hidden","true");host.style.cssText="position:fixed!important;left:0!important;top:0!important;z-index:2147483647!important;pointer-events:none!important;width:0!important;height:0!important;";host.attachShadow({mode:"open"});const dot=document.createElement("div");dot.style.cssText="position:absolute;width:17px;height:17px;transform:translate(-50%,-50%);background:#53b7ff;border:2px solid white;border-radius:50%;box-shadow:0 0 0 5px #187ed74d,0 3px 12px #0009;";const tag=document.createElement("div");tag.textContent="Cursor";tag.style.cssText="position:absolute;left:12px;top:10px;padding:3px 7px;background:#1266ac;color:white;font:600 10px system-ui;border-radius:5px;white-space:nowrap;box-shadow:0 2px 6px #0006;";host.shadowRoot.append(dot,tag);document.documentElement.append(host);host.style.left=Math.max(18,innerWidth/2)+"px";host.style.top=Math.max(18,innerHeight/2)+"px";host.getBoundingClientRect();}
+ host.style.transition="left 180ms ease, top 180ms ease";host.style.left=x+"px";host.style.top=y+"px";clearTimeout(host._cursorRemoval);host._cursorRemoval=setTimeout(()=>host.remove(),3600);await new Promise(resolve=>setTimeout(resolve,220));
+ if(location.origin!==scope||!e.isConnected)throw Error("Target changed during interaction.");
+ if(op==="point")return{x,y};
+ if(op==="fill"){if(!["INPUT","TEXTAREA"].includes(e.tagName)||e.readOnly||typeof a.value!=="string"||a.value.length>2000)throw Error("Use a writable ordinary input or textarea.");if(["checkbox","radio","button","submit","reset","image"].includes(e.type))throw Error("Use click for this control.");e.focus();const p=e.tagName==="INPUT"?HTMLInputElement.prototype:HTMLTextAreaElement.prototype;Object.getOwnPropertyDescriptor(p,"value").set.call(e,a.value);e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));return{filled:e.value===a.value};}
+ if(op==="option"){if(e.tagName!=="SELECT"||e.multiple||!Number.isInteger(a.index)||a.index<0||a.index>=100||!e.options[a.index]||opt(e.options[a.index]).disabled)throw Error("Choose an enabled observed option in a native single-choice dropdown.");e.focus();e.selectedIndex=a.index;e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}));return{selected:opt(e.options[e.selectedIndex])};}
+ throw Error("Unsupported fixed page operation.");
+}

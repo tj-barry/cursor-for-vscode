@@ -1,0 +1,13 @@
+.git/**
+.github/**
+.vscode/**
+test/**
+demo/**
+fixtures/**
+scripts/**
+.gitignore
+*.vsix
+node_modules/@cursor/**
+node_modules/@statsig/**
+node_modules/zod/**
+node_modules/.bin/**

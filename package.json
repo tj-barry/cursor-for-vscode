@@ -1,0 +1,152 @@
+{
+  "name": "workspace-agent",
+  "displayName": "Cursor for VS Code (unofficial)",
+  "description": "Independent VS Code coding agent using your own Cursor account and separately installed official SDK.",
+  "publisher": "tj-barry",
+  "version": "0.7.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.110.0",
+    "node": ">=22.13.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onView:workspaceAgent.sidebar",
+    "onCommand:workspaceAgent.open",
+    "onCommand:workspaceAgent.signIn",
+    "onCommand:workspaceAgent.newChat",
+    "onCommand:workspaceAgent.verifyNativeRuntime",
+    "onCommand:workspaceAgent.enableNativeRuntime",
+    "onCommand:workspaceAgent.disableNativeRuntime",
+    "onCommand:workspaceAgent.copyLastResult",
+    "onCommand:workspaceAgent.desktopPermissions",
+    "onCommand:workspaceAgent.chromeCompanion",
+    "onCommand:workspaceAgent.setupSdk",
+    "onCommand:workspaceAgent.history",
+    "onCommand:workspaceAgent.mcp",
+    "onCommand:workspaceAgent.skill"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "workspaceAgent",
+          "title": "Cursor",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "workspaceAgent": [
+        {
+          "id": "workspaceAgent.sidebar",
+          "name": "Cursor",
+          "type": "webview",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "workspaceAgent.open",
+        "title": "Cursor: Open"
+      },
+      {
+        "command": "workspaceAgent.signIn",
+        "title": "Cursor: Connect Account"
+      },
+      {
+        "command": "workspaceAgent.newChat",
+        "title": "Cursor: New Chat"
+      },
+      {
+        "command": "workspaceAgent.verifyNativeRuntime",
+        "title": "Cursor: Verify Native Runtime"
+      },
+      {
+        "command": "workspaceAgent.enableNativeRuntime",
+        "title": "Cursor: Enable Native Runtime"
+      },
+      {
+        "command": "workspaceAgent.disableNativeRuntime",
+        "title": "Cursor: Disable Native Runtime"
+      },
+      {
+        "command": "workspaceAgent.copyLastResult",
+        "title": "Cursor: Copy Last Result"
+      },
+      {
+        "command": "workspaceAgent.desktopPermissions",
+        "title": "Cursor: Configure Desktop Permissions"
+      },
+      {
+        "command": "workspaceAgent.chromeCompanion",
+        "title": "Cursor: Configure Chrome Companion"
+      },
+      {
+        "command": "workspaceAgent.setupSdk",
+        "title": "Cursor: Setup SDK Runtime"
+      },
+      {
+        "command": "workspaceAgent.history",
+        "title": "Cursor: Conversation History"
+      },
+      {
+        "command": "workspaceAgent.mcp",
+        "title": "Cursor: Configure MCP"
+      },
+      {
+        "command": "workspaceAgent.skill",
+        "title": "Cursor: Choose Workspace Skill"
+      }
+    ]
+  },
+  "dependencies": {
+    "ignore": "5.3.2",
+    "playwright-core": "1.64.1"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "browser:fixture": "node fixtures/browser-qa-server.cjs",
+    "check": "node --check extension.cjs && node --check usage-ledger.cjs && node --check media/sidebar.js && node --check workspace-tree.cjs && node --check media/markdown.js && node --check native-runtime-probe.cjs && node --check native-workspace.cjs && node --check native-runtime-worker.cjs && node --check native-agent-client.cjs && node --check change-checkpoint.cjs && node --check copy-content.cjs && node --check run-activity.cjs && node --check response-stream.cjs && node --check approval.cjs && node --check ide-context.cjs && node --check browser-control.cjs && node --check desktop-control.cjs && node --check context-ignore.cjs && node --check computer-tool-result.cjs && node --check autonomous-computer.cjs && node --check browser-target.cjs && node --check chrome-link.cjs && node --check companion-browser.cjs && node --check chrome-companion/worker.js && node --check chrome-companion/page-ops.js && node --check chrome-companion/popup.js && node --check sdk-loader.cjs && node --check chat-history.cjs && node --check browser-batch.cjs && node --check parallel-review.cjs && node --check extensions-config.cjs",
+    "vscode:prepublish": "npm run check",
+    "package:vsix": "npx --yes @vscode/vsce@4.1.1 package --pre-release",
+    "package:list": "npx --yes @vscode/vsce@4.1.1 ls"
+  },
+  "license": "MIT",
+  "pricing": "Free",
+  "extensionKind": [
+    "ui"
+  ],
+  "keywords": [
+    "cursor",
+    "coding agent",
+    "AI",
+    "browser testing",
+    "MCP"
+  ],
+  "devDependencies": {
+    "@cursor/sdk": "1.6.0"
+  },
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tj-barry/cursor-for-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tj-barry/cursor-for-vscode/issues"
+  },
+  "homepage": "https://github.com/tj-barry/cursor-for-vscode"
+}

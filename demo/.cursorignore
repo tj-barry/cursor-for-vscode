@@ -1,0 +1,14 @@
+# Cursor independent SDK client: additional context exclusions
+.env*
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+**/credentials*
+**/secrets*
+**/.ssh/
+**/.aws/
+**/.azure/
+**/.git/
+**/node_modules/

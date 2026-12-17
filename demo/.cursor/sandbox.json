@@ -1,0 +1,14 @@
+{
+  "readBoundary": "workspace",
+  "additionalReadPaths": [],
+  "additionalReadonlyPaths": [],
+  "additionalReadwritePaths": [],
+  "networkPolicy": {
+    "default": "deny",
+    "allow": [],
+    "deny": [
+      "127.0.0.1",
+      "::1"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Cursor Browser Companion (Independent)",
+  "description": "Connect approved Cursor-managed tabs to the independent Cursor VS Code client.",
+  "version": "0.1.1",
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5NERKVq3ivmBieZZ1SaaGzzZjSLZfBICBhOeRSeUW/0fnDCmelTdZRxQLjhsbvugukZOv8nsSerhdAJKFgnHsXHGQEXSFZLKGr8BV1PWLKBClLB86AurasI4lJ78vShtYVvqv+O/JKjh465Z505Lw73QWBt524GNLzp0xAxhMhr8Xz9KzJOkWyFmVTBI7BtYFoz9H3L7biOwHK1pxbcIzgImq4IAa26hMh2Q8C6mVQgCPEPXAfxP/th0ok8d79Q9HsCiu0PxMFql0GTw9gaiyhGyxeAJT18WbVWvcsdaauU4eXJ7cikX4ZM/x27KAApbS0fFLwIYwUG7zk4yJY5YSQIDAQAB",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "debugger",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "Cursor Browser Companion",
+    "default_popup": "popup.html"
+  }
+}

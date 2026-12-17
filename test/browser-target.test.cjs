@@ -1,0 +1,15 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");const {testOrigin,publicOrigin,verifyPublicOrigin,publicIP}=require("../browser-target.cjs"),{BrowserControl}=require("../browser-control.cjs");
+test("cloud endpoints and ordinary public HTTPS websites are eligible, private and metadata targets are not",()=>{
+ for(const url of ["https://demo.azurewebsites.net/","https://demo-abc.a.run.app/","https://app.elb.amazonaws.com/","https://www.example.com/","https://8.8.8.8/"])assert.ok(publicOrigin(url),url);
+ for(const url of ["http://app.azurewebsites.net","https://169.254.169.254/","https://10.0.0.1/","https://192.168.0.1/","https://127.0.0.2/","https://[::ffff:169.254.169.254]/","https://[fc00::1]/","https://metadata.google.internal/","https://service.local/","https://user:secret@example.com/"])assert.equal(publicOrigin(url),null,url);
+ assert.equal(testOrigin("http://127.0.0.1:4173/"),"http://127.0.0.1:4173");assert.equal(publicIP("8.8.8.8"),true);assert.equal(publicIP("100.100.100.200"),false);assert.equal(publicIP("2001:4860:4860::8888"),true);assert.equal(publicIP("2001:db8::1"),false);
+});
+test("public host DNS preflight rejects mixed public/private records and accepts public addresses",async()=>{
+ await verifyPublicOrigin("https://app.example.com",{lookup:async()=>[{address:"8.8.8.8"}]});await assert.rejects(verifyPublicOrigin("https://app.example.com",{lookup:async()=>[{address:"8.8.8.8"},{address:"169.254.169.254"}]}),/private, reserved/);await assert.rejects(verifyPublicOrigin("https://app.example.com",{lookup:async()=>[{address:"::ffff:10.0.0.1"}]}),/private, reserved/);await assert.rejects(verifyPublicOrigin("https://app.example.com",{lookup:async()=>[]}),/private, reserved/);
+});
+test("public app dependencies permit only explicitly allowed public HTTPS subresources, not other navigations",async()=>{
+ let routeHandler;const verified=[];const b=new BrowserControl("https://app.example.com",{allowPublic:true,verifyOrigin:async o=>verified.push(o),launch:async()=>({newContext:async()=>({setDefaultTimeout(){},setDefaultNavigationTimeout(){},route:async(_,cb)=>{routeHandler=cb;},routeWebSocket:async()=>{},on(){}}),close:async()=>{}})});await b.start();assert.deepEqual(verified,["https://app.example.com"]);
+ const request=async(url,navigation=false)=>{let status;await routeHandler({request:()=>({url:()=>url,isNavigationRequest:()=>navigation}),continue:()=>{status="allowed";},abort:()=>{status="blocked";}});return status;};
+ assert.equal(await request("https://api.example.com/data"),"blocked");assert.deepEqual(b.network().blockedOrigins,["https://api.example.com"]);await b.allowDependency("https://api.example.com");assert.deepEqual(verified,["https://app.example.com","https://api.example.com"]);assert.equal(await request("https://api.example.com/data"),"allowed");assert.equal(await request("https://api.example.com/",true),"blocked");assert.equal(await request("https://app.example.com/",true),"allowed");await assert.rejects(b.allowDependency("https://169.254.169.254/"),/public HTTPS/);await b.close();
+});
