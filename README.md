@@ -13,9 +13,28 @@ An independent AI coding assistant for VS Code using your existing Cursor accoun
 - Usage by saved account: reported tokens, cache-read tokens where supplied, turns and available charged amounts. Account-wide allowance and spend are linked to the official Cursor dashboard rather than estimated.
 - Optional two-way parallel read-only review (additional provider usage), explicit workspace skill selection, and preview support for one trusted HTTP MCP server in staged Agent/Auto.
 
-## Installation
+## Quick install (no Marketplace account needed)
 
-This is a pre-release. Build the extension with Node.js 22.13 or newer and npm:
+**[Download the complete installation bundle](https://github.com/tj-barry/cursor-for-vscode/releases/download/v0.7.0/cursor-for-vscode-0.7.0-install.zip)** for macOS, Windows or Linux. No Git checkout, source build or VS Code Marketplace account is required.
+
+1. Install [desktop VS Code](https://code.visualstudio.com/) 1.110 or newer and [Node.js](https://nodejs.org/) 22.13 or newer (including npm).
+2. Extract the ZIP somewhere permanent, then open VS Code's Command Palette and run **Extensions: Install from VSIX**. Select the included VSIX file.
+3. Run **Cursor: Setup SDK Runtime**. Choose **Copy install command**, paste it into the VS Code terminal (PowerShell on Windows), let npm finish, then run **Developer: Reload Window**.
+4. Open a trusted local folder, run **Cursor: Connect Account**, sign in to your personal or enterprise Cursor account, and run **Cursor: Open**.
+
+**[Full installation, Chrome pairing, upgrades and troubleshooting guide](INSTALL.md)**
+
+Prefer separate downloads? See the [v0.7.0 release assets](https://github.com/tj-barry/cursor-for-vscode/releases/tag/v0.7.0).
+
+### Optional Chrome companion
+
+The bundle includes an unpacked Chrome extension for testing in your existing browser session. Open `chrome://extensions`, enable Developer mode, click **Load unpacked**, then select the extracted `chrome-companion` folder. In VS Code, run **Cursor: Configure Chrome Companion > Use existing Chrome / Pair companion**. Paste the copied pairing code into the Chrome companion popup and click **Pair**. Select **Browser** or **Computer Auto** in the Cursor panel when testing an authorized site.
+
+The existing-Chrome companion shares your normal browser session, including signed-in websites. Prefer the isolated browser for testing that should not use your existing session. The companion operates within managed tabs and cleans up task-created tabs at the end of a turn. Chrome, your organization and OS policies still apply. Read [SECURITY.md](SECURITY.md) before granting access.
+
+### Build from source (developers only)
+
+Use Node.js 22.13 or newer and npm:
 
 ```sh
 npm ci
@@ -24,21 +43,13 @@ npm test
 npm run package:vsix
 ```
 
-In VS Code, run **Extensions: Install from VSIX**, choose the resulting package, and open the **Cursor** tab in the Secondary Side Bar. The installed package does not include the proprietary Cursor SDK. Run **Cursor: Setup SDK Runtime**, copy the pinned npm install command, execute it in a terminal (PowerShell on Windows), and reload VS Code. This downloads the official SDK into the extension's private storage under Cursor's own terms. A separate installation is needed for each VS Code product/profile storage. Development mode uses the pinned SDK installed by `npm ci`.
-
-Run **Cursor: Connect Account** for your personal or enterprise Cursor account. Enterprise attribution must be verified in the provider dashboard. Your Cursor subscription and organization policies govern access, billing and model availability. An extension ID/publisher change from a private development build requires a new sign-in; secret storage cannot automatically carry across IDs.
-
-To develop without installing a VSIX:
+For development without installing a VSIX (from the repository root on macOS/Linux):
 
 ```sh
 code --new-window --extensionDevelopmentPath="$PWD" "$PWD/demo"
 ```
 
-## Browser companion
-
-Use **Cursor: Configure Chrome Companion**, select **Use existing Chrome / Pair companion**, and follow the instructions to load the included unpacked companion and paste its pairing code into Chrome. You may prefer isolated Chrome for testing accounts or environments that must not share the normal browser session. Leave user-owned tabs outside the managed tab group; the companion cleans up task-created tabs after each turn. Chrome's debugger and site-access controls still apply.
-
-The companion is a separate unpacked extension, not distributed through the Chrome Web Store. The VS Code extension and companion are not expected to control browser credential, payment or host-file inputs. See [SECURITY.md](SECURITY.md).
+The public VSIX contains the original client and redistributable dependencies, not the proprietary Cursor SDK. The SDK is installed separately into VS Code extension storage under the provider's terms. See [INSTALL.md](INSTALL.md) for first-time setup.
 
 ## History, reviews, skills and MCP
 
@@ -51,7 +62,7 @@ The companion is a separate unpacked extension, not distributed through the Chro
 
 | Capability | macOS | Windows | Linux |
 | --- | --- | --- | --- |
-| Staged code, chat, history, account, usage | Ready for live preview | Designed; CI/host validation pending | Designed; CI/host validation pending |
+| Staged code, chat, history, account, usage | Ready for live preview | Automated CI passed; live validation pending | Automated CI passed; live validation pending |
 | Browser QA | Live user-verified on macOS | Installed Chrome required; live validation pending | Installed Chrome required; live validation pending |
 | Native sandbox shell | macOS live diagnostic passed | Disabled pending sandbox validation | Beta; validation pending |
 | Native desktop UI | Experimental macOS Accessibility/Screen Recording | Not implemented/validated | Not implemented |
