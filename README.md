@@ -1,5 +1,8 @@
 # Cursor for VS Code (unofficial)
 
+> **Control Tower development candidate 0.7.5:** If upgrading for Control Tower, use the [candidate upgrade and verification guide](CONTROL_TOWER_UPGRADE.md), including the corrected Chrome companion worker (still version 0.1.1). The v0.7.0 release bundle below is not this candidate.
+
+
 An independent AI coding assistant for VS Code using your existing Cursor account and the supported Cursor SDK. This free, MIT-licensed client is **not affiliated with or endorsed by Anysphere or Microsoft**. Cursor's SDK, service, models, usage, pricing and trademarks remain subject to their respective terms. The extension does not resell Cursor access.
 
 ## Features
