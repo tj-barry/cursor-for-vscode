@@ -1,6 +1,6 @@
 # Control Tower integration: Cursor 0.7.5 candidate upgrade
 
-This is the corrected development candidate used for Control Tower testing on macOS on 2026-12-20. It is not the public v0.7.0 release. For this candidate use source revision `32711e3284b062a4f5914f0ba7a8a5a70043159b` on `fix/control-tower-companion-cleanup`. [PR #2](https://github.com/tj-barry/cursor-for-vscode/pull/2) is the code review path. The associated Chrome companion still reports **0.1.1**: its worker changed without a manifest version bump. The fix reconciles stale task/tab ownership so a task can clean its own created managed tabs, without trying to close unrelated tabs. Upgrading only the VSIX does not update an independently loaded unpacked extension.
+This is the corrected development candidate used for Control Tower testing on macOS on 2026-12-20. It is not the public v0.7.0 release. For this candidate use source revision `32711e3284b062a4f5914f0ba7a8a5a70043159b` now integrated into `main`. [PR #2](https://github.com/tj-barry/cursor-for-vscode/pull/2) is the code review path. The associated Chrome companion still reports **0.1.1**: its worker changed without a manifest version bump. The fix reconciles stale task/tab ownership so a task can clean its own created managed tabs, without trying to close unrelated tabs. Upgrading only the VSIX does not update an independently loaded unpacked extension.
 
 ## Safe upgrade on another machine
 
@@ -9,7 +9,7 @@ This is the corrected development candidate used for Control Tower testing on ma
    ~~~sh
    git clone https://github.com/tj-barry/cursor-for-vscode.git cursor-075
    cd cursor-075
-   git fetch origin fix/control-tower-companion-cleanup
+   git fetch origin main
    git switch --detach 32711e3284b062a4f5914f0ba7a8a5a70043159b
    git rev-parse HEAD
    npm ci
@@ -31,4 +31,4 @@ This is the corrected development candidate used for Control Tower testing on ma
 
 ## Rollback and release governance
 
-Pause and reconcile active tasks before rollback, reinstall the previous recorded VSIX in the same profile, restore the previous known-good permanent companion folder, reload and pair again. Do not wipe saved sessions, account storage, or target application state. The candidate is intentionally not represented as a released GitHub asset or a Marketplace version. Package/release review and publication follow the project's normal approval procedures. Do not turn off browser/OS/enterprise security controls. For Control Tower setup and adoption see [AI installation and adoption](https://github.com/tj-barry/autonomous-development-control-tower/blob/docs/ai-install-and-adoption/docs/AI_INSTALLATION_AND_ADOPTION.md).
+Pause and reconcile active tasks before rollback, reinstall the previous recorded VSIX in the same profile, restore the previous known-good permanent companion folder, reload and pair again. Do not wipe saved sessions, account storage, or target application state. The candidate is intentionally not represented as a released GitHub asset or a Marketplace version. Package/release review and publication follow the project's normal approval procedures. Do not turn off browser/OS/enterprise security controls. For Control Tower setup and adoption see [AI installation and adoption](https://github.com/tj-barry/autonomous-development-control-tower/blob/main/docs/AI_INSTALLATION_AND_ADOPTION.md).
