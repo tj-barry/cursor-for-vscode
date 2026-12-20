@@ -25,3 +25,16 @@ test('durable grant enables silent restart only for identical workspace, account
  profile={id:'other'};await assert.rejects(h.generate({...request,requestId:randomUUID()}),/no longer authorized/);profile={id:'one'};
  await api.revoke();await assert.rejects(h.generate(request),/no longer authorized/);assert.equal(dialogCount,1);
 });
+test('selected saved chat is scoped to planning/implementation and not automatically included in fresh review',async()=>{
+ const profile={id:'one'},sessionId=randomUUID();let actual='',read=0;
+ const view={profile:()=>profile,modelId:'model',turnActive:false};
+ const vscode={workspace:{isTrusted:true,workspaceFolders:[{uri:{toString:()=> 'file:///synthetic'}}]},window:{showWarningMessage:async()=> 'Allow session'}};
+ const api=createOrchestrationApi({vscode,view,chooseSession:async()=>sessionId,readSession:async args=>{assert.equal(args.workspaceUri,'file:///synthetic');assert.equal(args.id,sessionId);read++;return 'prior context';},generate:async({prompt})=>{actual=prompt;return '{"plan":"ok"}'}});
+ assert.equal(await api.chooseSession({workspaceUri:'file:///synthetic'}),sessionId);
+ await assert.rejects(api.chooseSession({workspaceUri:'file:///other'}),/Trusted/);
+ const h=await api.authorize({workspaceUri:'file:///synthetic',sessions:{architect:sessionId}});
+ const req={version:1,requestId:randomUUID(),prompt:'current'};
+ await assert.rejects(h.generate({...req,role:'reviewer',sessionId}),/not authorized/);
+ await h.generate({...req,role:'architect',sessionId});assert.match(actual,/prior context/);assert.equal(read,1);
+ await h.generate({...req,requestId:randomUUID()});assert.equal(actual,'current');assert.equal(read,1);
+});
