@@ -3,7 +3,7 @@
   "displayName": "Cursor for VS Code (unofficial)",
   "description": "Independent VS Code coding agent using your own Cursor account and separately installed official SDK.",
   "publisher": "tj-barry",
-  "version": "0.7.3",
+  "version": "0.7.4",
   "private": true,
   "engines": {
     "vscode": "^1.110.0",
@@ -122,6 +122,10 @@
       {
         "command": "workspaceAgent.releaseChromeCompanion",
         "title": "Cursor: Release Idle Chrome Companion Connection"
+      },
+      {
+        "command": "workspaceAgent.revokeExperienceOrchestration",
+        "title": "Cursor: Revoke Control Tower Testing Permission"
       }
     ]
   },
@@ -160,5 +164,10 @@
   "bugs": {
     "url": "https://github.com/tj-barry/cursor-for-vscode/issues"
   },
-  "homepage": "https://github.com/tj-barry/cursor-for-vscode"
+  "homepage": "https://github.com/tj-barry/cursor-for-vscode",
+  "__metadata": {
+    "installedTimestamp": 1797773275627,
+    "targetPlatform": "undefined",
+    "size": 14002247
+  }
 }

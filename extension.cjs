@@ -649,7 +649,10 @@ function activate(context){
     }finally{clearTimeout(timer);if(run)try{await usageLedger.recordUsage(context.globalStorageUri.fsPath,profile.id,{id,sessionId,sessionAt,at:Date.now(),tokens,cacheReadTokens,chargedCents});}catch{}if(agent)try{await agent[Symbol.asyncDispose]();}catch{}await fs.rm(scratch,{recursive:true,force:true}).catch(()=>{});}
   }});
   context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.revokeOrchestration",async()=>{await orchestrationV1.revoke();vscode.window.showInformationMessage("Saved Cursor orchestration permission revoked for this workspace.");}));
-  return {orchestrationV1};
+  const {createExperienceApi,desktopDiagnostic}=require("./experience-bridge.cjs");
+  const orchestrationExperienceV1=createExperienceApi({vscode,view:p,storage:context.workspaceState,makeBrowser:origin=>new BrowserControl(origin),desktop:()=>desktopDiagnostic({extensionPath:context.extensionPath,storagePath:context.globalStorageUri.fsPath,compileBridge,permissionStatus,DesktopControl}),chrome:async()=>{if(p.browserBackend!=="companion")throw Error("Pair Chrome companion first.");const existing=!!p.chromeLink?.server;try{await p.ensureChromeLink();await p.waitForChromeLink();return await require("./companion-smoke.cjs").verifyCompanion(p.chromeLink);}finally{if(!existing&&p.chromeLink){await p.chromeLink.close();p.chromeLink=null;}}}});
+  context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.revokeExperienceOrchestration",()=>orchestrationExperienceV1.revoke()));
+  return {orchestrationV1,orchestrationExperienceV1};
 }
 function deactivate(){}
 module.exports={activate,deactivate};
