@@ -609,16 +609,18 @@ function activate(context){
   context.subscriptions.push(vscode.workspace.onDidChangeWorkspaceFolders(()=>{if(p.nativeRoot&&!vscode.workspace.workspaceFolders?.some(f=>f.uri.toString()===p.nativeRoot.uri.toString()))void p.cancel();}));
   context.subscriptions.push({dispose:()=>{p.clearCheckpoints();void p.cancel().finally(()=>p.disposeSession());}});
   // Text-only capability: explicit session consent, no SDK credential export or workspace tools.
-  const {createOrchestrationApi}=require("./orchestration-bridge.cjs");
+  const {createOrchestrationApi,resolveOrchestrationModel}=require("./orchestration-bridge.cjs");
   return {orchestrationV1:createOrchestrationApi({vscode,view:p,generate:async({profile,model,prompt,valid})=>{
-    const {profile:verified,key}=await p.credential();if(verified.id!==profile.id||!valid())throw new SafeError("Cursor account or workspace changed.");
+    const {profile:verified,key,Cursor}=await p.credential();if(verified.id!==profile.id||!valid())throw new SafeError("Cursor account or workspace changed.");
+    const resolvedModel=await resolveOrchestrationModel({Cursor,key,selection:model,valid});
     const lib=await sdk(),scratch=await fs.mkdtemp(path.join(os.tmpdir(),"cursor-orchestration-"));let agent,run,timer;let tokens=null,cacheReadTokens=null,chargedCents=null;const id=crypto.randomUUID(),sessionId=crypto.randomUUID(),sessionAt=Date.now();
     try{
       const empty=new WorkspaceTree({entries:[],readOnly:true,readFile:async()=>{throw new SafeError("No workspace access.");},validateNew:async()=>{throw new SafeError("No workspace access.");}});
-      agent=await lib.Agent.create({apiKey:key,model,tools:[],mcpServers:{},local:{cwd:scratch,fs:lib.unionFs({"/repo":empty}),reportedWorkspacePath:"/repo",settingSources:["team","mdm"],onToolApproval:async()=>({kind:"rejected",reason:"Text-only orchestration."})},store:new lib.JsonlLocalAgentStore(path.join(scratch,"state"))});
+      const virtual=lib.unionFs({"/repo":empty}),reject=async()=>({kind:"rejected",reason:"Text-only orchestration."});
+      agent=await lib.Agent.create({apiKey:key,model:resolvedModel,tools:[],mcpServers:{},local:{cwd:scratch,fs:virtual,reportedWorkspacePath:"/repo",settingSources:["team","mdm"],onToolApproval:reject,store:new lib.JsonlLocalAgentStore(path.join(scratch,"state"))}});
       if(!valid())throw new SafeError("Cursor orchestration authority changed.");
-      run=await agent.send(prompt,{limits:{maxSteps:1,maxOutputTokens:16000}});timer=setTimeout(()=>void run.cancel().catch(()=>{}),300000);timer.unref?.();let result="";
-      for await(const event of run.stream()){if(!valid()){await run.cancel().catch(()=>{});throw new SafeError("Cursor orchestration authority changed.");}if(event.type==="assistant")for(const b of event.message?.content??[])if(b.type==="text"){result+=b.text;if(result.length>2000000){await run.cancel().catch(()=>{});throw new SafeError("Cursor orchestration response too large.");}}}
+      run=await agent.send(prompt,{model:resolvedModel,limits:{maxSteps:3,maxOutputTokens:16000},local:{fs:virtual,reportedWorkspacePath:"/repo",onToolApproval:reject}});timer=setTimeout(()=>void run.cancel().catch(()=>{}),300000);timer.unref?.();let result="";
+      for await(const event of run.stream()){if(!valid()){await run.cancel().catch(()=>{});throw new SafeError("Cursor orchestration authority changed.");}if(event.type==="tool_call"){await run.cancel().catch(()=>{});throw new SafeError("Unexpected tool call in text-only orchestration.");}if(event.type==="assistant")for(const b of event.message?.content??[])if(b.type==="text"){result+=b.text;if(result.length>2000000){await run.cancel().catch(()=>{});throw new SafeError("Cursor orchestration response too large.");}}}
       const finished=await run.wait();tokens=usageLedger.tokenCount(finished.usage?.totalTokens);cacheReadTokens=usageLedger.tokenCount(finished.usage?.cacheReadTokens);chargedCents=(await usageLedger.reportedBilling(agent))?.chargedCents??null;if(finished.status!=="finished"||!valid())throw new SafeError("Cursor orchestration did not finish.");return result;
     }finally{clearTimeout(timer);if(run)try{await usageLedger.recordUsage(context.globalStorageUri.fsPath,profile.id,{id,sessionId,sessionAt,at:Date.now(),tokens,cacheReadTokens,chargedCents});}catch{}if(agent)try{await agent[Symbol.asyncDispose]();}catch{}await fs.rm(scratch,{recursive:true,force:true}).catch(()=>{});}
   }})};

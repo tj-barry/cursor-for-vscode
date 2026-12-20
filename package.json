@@ -3,7 +3,7 @@
   "displayName": "Cursor for VS Code (unofficial)",
   "description": "Independent VS Code coding agent using your own Cursor account and separately installed official SDK.",
   "publisher": "tj-barry",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "engines": {
     "vscode": "^1.110.0",
