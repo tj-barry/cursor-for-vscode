@@ -1,5 +1,8 @@
 # Install Cursor for VS Code (unofficial)
 
+> **Installing for Control Tower?** Follow [the 0.7.5 candidate guide](CONTROL_TOWER_UPGRADE.md) before using older release downloads. Upgrade both the VSIX and the unpacked Chrome companion; check the worker checksum even when Chrome reports 0.1.1. Re-pair and verify cleanup and desktop permissions.
+
+
 **No VS Code Marketplace account, Chrome Web Store account, build, clone, or developer environment is required.** This guide installs the 0.7.0 pre-release using the GitHub release.
 
 ## 1. Download
