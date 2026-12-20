@@ -21,7 +21,7 @@ async function verifyCompanion(link,{makeBrowser=origin=>new CompanionBrowser(or
   let rejected=false;try{await browser.open('http://127.0.0.1:1/');}catch{rejected=true;}assert(rejected,'Out-of-origin navigation accepted');checks.push('origin guard');
   await browser.reload();assert((await browser.assertText('Companion diagnostic ready')).passed&&!(await browser.assertText('Result: Synthetic only Two')).passed,'Reload did not reset synthetic page');checks.push('reload');
  }finally{
-  try{if(browser?.started||opened){cleanup=await browser.finishTurn();assert(cleanup.closed===1&&cleanup.failed===0&&cleanup.preserved===0,'Synthetic tab cleanup was not verified');}if(browser)await browser.close();}finally{server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}
+  try{if(browser?.started||opened){cleanup=await browser.finishTurn();assert(cleanup.closed===1&&cleanup.failed===0&&cleanup.preserved===0,'Synthetic tab cleanup was not verified: '+JSON.stringify(cleanup));}if(browser)await browser.close();}finally{server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}
  }
  assert((await link.request('list')).length===0,'Unexpected managed tabs remain');checks.push('task-owned tab cleanup');
  return checks;
