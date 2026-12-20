@@ -9,3 +9,19 @@ test('bridge maps authorized router selection to SDK model object',async()=>{ass
 test('bridge preserves valid fixed model default variant',async()=>{assert.deepEqual(await resolveOrchestrationModel({Cursor,key:'fake',selection:'composer-2.5',valid:()=>true}),{id:'composer-2.5',params:[{id:'thinking',value:'high'}]});});
 test('bridge rejects unavailable route instead of falling back',async()=>{await assert.rejects(resolveOrchestrationModel({Cursor,key:'fake',selection:'@router/intelligence',valid:()=>true}),/Router mode unavailable/);});
 test('bridge rejects authority change during fresh model lookup',async()=>{let valid=true;await assert.rejects(resolveOrchestrationModel({Cursor:{models:{list:async()=>{valid=false;return catalog;}}},key:'fake',selection:'@router/cost',valid:()=>valid}),/authority changed/);});
+test('durable grant enables silent restart only for identical workspace, account, model and policy, and can be revoked',async()=>{
+ let grant,dialogCount=0,model='model',profile={id:'one'},trusted=true;
+ const store={get:()=>grant,update:async(_,value)=>{grant=value}};
+ const view={profile:()=>profile,get modelId(){return model},turnActive:false,ensureOrchestrationReady:async()=>{}};
+ const vscode={workspace:{get isTrusted(){return trusted},workspaceFolders:[{uri:{toString:()=> 'file:///synthetic'}}]},window:{showWarningMessage:async()=>{dialogCount++;return 'Allow restart'}}};
+ const config={vscode,view,storage:store,generate:async()=> '{"plan":"ok"}'};
+ let api=createOrchestrationApi(config);const scope='a'.repeat(64),args={workspaceUri:'file:///synthetic',scope};
+ await assert.rejects(api.authorize({...args,mode:'resume'}),/missing/);assert.equal(dialogCount,0);
+ await api.authorize({...args,mode:'persist'});assert.equal(dialogCount,1);
+ api=createOrchestrationApi(config);const h=await api.authorize({...args,mode:'resume'});assert.equal(dialogCount,1);
+ const request={version:1,requestId:randomUUID(),prompt:'synthetic'};assert.equal(await h.generate(request),'{"plan":"ok"}');
+ await assert.rejects(api.authorize({...args,scope:'b'.repeat(64),mode:'resume'}),/changed/);
+ model='different';await assert.rejects(api.authorize({...args,mode:'resume'}),/changed/);model='model';
+ profile={id:'other'};await assert.rejects(h.generate({...request,requestId:randomUUID()}),/no longer authorized/);profile={id:'one'};
+ await api.revoke();await assert.rejects(h.generate(request),/no longer authorized/);assert.equal(dialogCount,1);
+});
