@@ -11,3 +11,10 @@ node_modules/@cursor/**
 node_modules/@statsig/**
 node_modules/zod/**
 node_modules/.bin/**
+
+**/*.test.cjs
+**/*.test.js
+**/.env
+**/.env.*
+**/*.pem
+**/*.key

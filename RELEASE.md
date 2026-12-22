@@ -10,3 +10,9 @@ The first public candidate is 0.7.0 pre-release. Use the verified personal GitHu
 6. Optional: upload the tested VSIX through the verified Marketplace publisher management page or via the official VSCE CLI. The maintainer authenticates directly; do not put a PAT in source, logs, chat or shell history. Use the Marketplace prerelease channel. A real public Marketplace listing remains subject to the store's review and policies.
 
 Release gates: account identity verified; publisher identity verified if publishing to Marketplace; no proprietary SDK bundled; macOS smoke and synthetic browser pass; Windows limitations accurately documented; no live claims for unverified features; explicit user sign-in for credentials and publishing.
+
+## Marketplace release automation
+
+Publisher: `tj-barry` (T.J. Barry Extensions). Extension ID: `tj-barry.workspace-agent`. The Marketplace channel is pre-release; keep the ID unchanged. `marketplace-publish.yml` uses the Marketplace Trusted Publishing policy scoped to this repository, workflow and GitHub environment `marketplace`. No PAT or repository secret is required.
+
+To ship a new version, update the version in `package.json` and both root version fields in `package-lock.json`, update `CHANGELOG.md`, and merge a reviewed PR into protected `main`. A version change on main triggers the publishing workflow; ordinary edits do not publish. You can also run **Actions > Publish Marketplace preview > Run workflow** on main to retry or publish an approved existing revision. The workflow checks all three operating systems, packages and verifies the VSIX, records its checksum, and publishes exactly that artifact. A failure stops publication. Marketplace processing and VS Code update availability may take time. Never bypass protection or upload SDK binaries. Control Tower consumers should validate upgrades separately.
