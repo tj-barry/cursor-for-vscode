@@ -3,6 +3,7 @@
 ## 0.7.7 (Marketplace preview)
 
 - Clarify standalone installation, usage and browser companion guidance.
+- Use the standalone Marketplace display name **Cursor SDK Assistant for VS Code (unofficial)**.
 - Use the new Marketplace identifier `tj-barry.cursor-for-vscode`. Install this listing once if upgrading from the retired identifier.
 - Require an explicit review of the exact release archive before Marketplace publication. No new runtime capability is claimed.
 

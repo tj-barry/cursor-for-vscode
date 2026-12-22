@@ -1,6 +1,6 @@
 {
   "name": "cursor-for-vscode",
-  "displayName": "Cursor for VS Code (unofficial)",
+  "displayName": "Cursor SDK Assistant for VS Code (unofficial)",
   "description": "Independent AI coding assistant for desktop VS Code using your own Cursor account and the separately installed official SDK.",
   "publisher": "tj-barry",
   "version": "0.7.7",

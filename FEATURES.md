@@ -1,4 +1,4 @@
-# Cursor for VS Code: feature and platform reference
+# Cursor SDK Assistant for VS Code: feature and platform reference
 
 An independent AI coding assistant for VS Code using your existing Cursor account and the supported Cursor SDK. This free, MIT-licensed client is **not affiliated with or endorsed by Anysphere or Microsoft**. Cursor's SDK, service, models, usage, pricing and trademarks remain subject to their respective terms. The extension does not resell Cursor access.
 

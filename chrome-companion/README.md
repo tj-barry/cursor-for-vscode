@@ -1,6 +1,6 @@
 # Chrome companion
 
-[Cursor for VS Code](../README.md) · [Installation](../INSTALL.md) · [Security](../SECURITY.md)
+[Cursor SDK Assistant for VS Code](../README.md) · [Installation](../INSTALL.md) · [Security](../SECURITY.md)
 
 The optional unpacked Chrome extension lets the VS Code extension operate authorized managed tabs in an existing Chrome profile. It is not needed for isolated Chrome. Existing browser sessions may contain signed-in websites, so use isolated Chrome for disposable or synthetic test data whenever possible.
 
