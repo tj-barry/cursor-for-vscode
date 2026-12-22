@@ -18,3 +18,5 @@ node_modules/.bin/**
 **/.env.*
 **/*.pem
 **/*.key
+
+**/*UPGRADE.md
