@@ -1,10 +1,10 @@
-# Install Cursor for VS Code (unofficial)
+# Install Cursor SDK Assistant for VS Code (unofficial)
 
 
 ## Marketplace installation
 
 1. Open desktop VS Code 1.110+ and select **Extensions**.
-2. Search for **Cursor for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.cursor-for-vscode). Select the pre-release channel and install.
+2. Search for **Cursor SDK Assistant for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.cursor-for-vscode). Select the pre-release channel and install.
 3. Follow sections 4 and 5 for the required separately installed Cursor SDK and account setup. Use **Cursor: Configure Chrome Companion > Reveal Chrome companion folder** if you need the optional companion. Copy its complete folder to a permanent location before loading it into Chrome.
 4. Enable normal VS Code extension auto-updates if desired. Independently installed Chrome companions are not automatically updated.
 

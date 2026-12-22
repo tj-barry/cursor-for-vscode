@@ -1,4 +1,4 @@
-# Cursor for VS Code
+# Cursor SDK Assistant for VS Code
 
 **An independent AI coding assistant for desktop VS Code, using your existing Cursor account.**
 
@@ -8,7 +8,7 @@ This free, MIT-licensed client uses the supported Cursor SDK. It is unofficial a
 
 ## Install from the VS Code Marketplace
 
-Search Extensions for **Cursor for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.cursor-for-vscode). Choose the pre-release version when offered. Run **Cursor: Setup SDK Runtime** after installation and then connect your Cursor account. This extension is free; provider usage may incur charges.
+Search Extensions for **Cursor SDK Assistant for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.cursor-for-vscode). Choose the pre-release version when offered. Run **Cursor: Setup SDK Runtime** after installation and then connect your Cursor account. This extension is free; provider usage may incur charges.
 
 This is a preview. The current Marketplace extension identifier is `tj-barry.cursor-for-vscode`. Updates are distributed through VS Code's extension update mechanism when enabled. If you previously installed the retired `tj-barry.workspace-agent` extension, uninstall it and install this listing once. The new extension may require SDK setup and account sign-in again; saved local chats do not automatically migrate. An independently loaded Chrome companion must still be updated separately.
 
