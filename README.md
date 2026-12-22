@@ -4,7 +4,7 @@
 
 This free, MIT-licensed client uses the supported Cursor SDK. It is unofficial and is not affiliated with or endorsed by Anysphere or Microsoft. Cursor's service, models, pricing and terms apply.
 
-[Install](https://github.com/tj-barry/cursor-for-vscode/blob/main/INSTALL.md) · [Control Tower integration](https://github.com/tj-barry/cursor-for-vscode/blob/main/CONTROL_TOWER_UPGRADE.md) · [Features and platform support](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md) · [Security](https://github.com/tj-barry/cursor-for-vscode/blob/main/SECURITY.md)
+[Install](https://github.com/tj-barry/cursor-for-vscode/blob/main/INSTALL.md) · [Features and platform support](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md) · [Security](https://github.com/tj-barry/cursor-for-vscode/blob/main/SECURITY.md)
 
 ## Install from the VS Code Marketplace
 
@@ -17,10 +17,7 @@ This is a preview. The Marketplace extension keeps the existing identifier `tj-b
 | Use case | Starting point |
 | --- | --- |
 | Standalone Cursor assistant | [Marketplace preview](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent) or [v0.7.0 installation bundle](https://github.com/tj-barry/cursor-for-vscode/releases/tag/v0.7.0) |
-| Control Tower engineering agent | [Verified 0.7.5 sideload and companion upgrade](https://github.com/tj-barry/cursor-for-vscode/blob/main/CONTROL_TOWER_UPGRADE.md) |
 | Develop the extension | [Source development instructions](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md#build-from-source-developers-only) |
-
-The public v0.7.0 bundle and Control Tower's verified 0.7.5 development candidate are different installations. Do not substitute the older public bundle for an existing Control Tower integration.
 
 ## What it does
 
@@ -33,7 +30,7 @@ The public v0.7.0 bundle and Control Tower's verified 0.7.5 development candidat
 ## Quick start
 
 1. Install desktop VS Code 1.110+ and Node.js 22.13+ with npm.
-2. Install the Marketplace pre-release from Extensions, or extract a GitHub installation bundle and choose **Extensions: Install from VSIX**. For Control Tower, follow its pinned candidate guidance.
+2. Install the Marketplace pre-release from Extensions, or extract a GitHub installation bundle and choose **Extensions: Install from VSIX**.
 3. Run **Cursor: Setup SDK Runtime** and follow the generated official SDK installation command. Reload VS Code.
 4. Open a trusted local workspace, run **Cursor: Connect Account**, then **Cursor: Open**.
 
@@ -45,7 +42,7 @@ The Cursor SDK is installed separately under the provider's terms. Follow the [f
 
 Prefer isolated Chrome when testing should not use your personal browser session. For an existing Chrome session, install the optional unpacked companion from the appropriate permanent bundle folder and pair it using **Cursor: Configure Chrome Companion**.
 
-The companion shares the selected Chrome profile; managed-tab scope and cleanup matter. Updating a VSIX does not update a separately loaded unpacked Chrome companion. For Control Tower, follow the [pinned upgrade and verification instructions](https://github.com/tj-barry/cursor-for-vscode/blob/main/CONTROL_TOWER_UPGRADE.md).
+The companion shares the selected Chrome profile; managed-tab scope and cleanup matter. Updating a VSIX does not update a separately loaded unpacked Chrome companion.
 
 macOS desktop testing requires the indicated helper's Accessibility and Screen Recording permissions. Do not grant unrelated helpers access or bypass enterprise policy. A connectivity diagnostic is not a completed application acceptance test.
 

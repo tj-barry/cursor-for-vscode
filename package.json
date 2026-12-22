@@ -113,7 +113,7 @@
       },
       {
         "command": "workspaceAgent.revokeOrchestration",
-        "title": "Cursor: Revoke Saved Control Tower Permission"
+        "title": "Cursor: Revoke Saved Integration Permission"
       },
       {
         "command": "workspaceAgent.verifyChromeCompanion",
@@ -125,7 +125,7 @@
       },
       {
         "command": "workspaceAgent.revokeExperienceOrchestration",
-        "title": "Cursor: Revoke Control Tower Testing Permission"
+        "title": "Cursor: Revoke External Testing Permission"
       }
     ]
   },

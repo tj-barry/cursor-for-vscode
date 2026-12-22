@@ -1,7 +1,5 @@
 # Install Cursor for VS Code (unofficial)
 
-> **Installing for Control Tower?** Follow [the 0.7.5 candidate guide](CONTROL_TOWER_UPGRADE.md) before using older release downloads. Upgrade both the VSIX and the unpacked Chrome companion; check the worker checksum even when Chrome reports 0.1.1. Re-pair and verify cleanup and desktop permissions.
-
 
 ## Marketplace installation (recommended for standalone use)
 
@@ -101,7 +99,7 @@ Look for the Cursor tab group and visual agent pointer during interactions. Your
 
 ## 7. Updates and removal
 
-- Marketplace installations can receive updates automatically when VS Code extension auto-updates and the pre-release channel are enabled. Do not update active Control Tower agents mid-task; verify compatibility with the pinned candidate before changing versions.
+- Marketplace installations can receive updates automatically when VS Code extension auto-updates and the pre-release channel are enabled. Pause active testing and verify compatibility before changing versions.
 - Check [GitHub Releases](https://github.com/tj-barry/cursor-for-vscode/releases) for newer packages; VSIX sideloads do not auto-update by default. Reinstall a newer VSIX through **Extensions: Install from VSIX** (same extension ID), then reload. Follow its release notes for any SDK changes.
 - For a new Chrome companion version, extract it into a permanent folder, disconnect the old companion, remove its unpacked entry, load the new folder and pair again. If keeping the same folder, update its files while the companion is disabled and use Chrome's **Reload** control.
 - To disconnect Chrome, click **Disconnect** in its popup and reset the pairing in VS Code. To remove the companion, use **Remove** at `chrome://extensions`.

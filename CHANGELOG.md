@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Clarify standalone installation, usage and browser companion guidance.
+
 ## 0.7.6 (Marketplace preview)
 
 - Prepare Marketplace distribution with the existing extension ID and a dedicated publisher.
@@ -8,7 +12,7 @@
 
 ## 0.7.5 (development candidate)
 
-- Control Tower integration and companion managed-tab ownership/cleanup corrections. See [the pinned candidate guide](https://github.com/tj-barry/cursor-for-vscode/blob/main/CONTROL_TOWER_UPGRADE.md).
+- Correct managed-tab ownership and cleanup for browser testing.
 
 ## 0.7.0 (public GitHub preview)
 
