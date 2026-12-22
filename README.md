@@ -8,15 +8,15 @@ This free, MIT-licensed client uses the supported Cursor SDK. It is unofficial a
 
 ## Install from the VS Code Marketplace
 
-Search Extensions for **Cursor for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent). Choose the pre-release version when offered. Run **Cursor: Setup SDK Runtime** after installation and then connect your Cursor account. This extension is free; provider usage may incur charges.
+Search Extensions for **Cursor for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.cursor-for-vscode). Choose the pre-release version when offered. Run **Cursor: Setup SDK Runtime** after installation and then connect your Cursor account. This extension is free; provider usage may incur charges.
 
-This is a preview. The Marketplace extension keeps the existing identifier `tj-barry.workspace-agent`. Updates are distributed through VS Code's extension update mechanism when enabled. An independently loaded Chrome companion must still be updated separately.
+This is a preview. The current Marketplace extension identifier is `tj-barry.cursor-for-vscode`. Updates are distributed through VS Code's extension update mechanism when enabled. If you previously installed the retired `tj-barry.workspace-agent` extension, uninstall it and install this listing once. The new extension may require SDK setup and account sign-in again; saved local chats do not automatically migrate. An independently loaded Chrome companion must still be updated separately.
 
 ## Choose your installation
 
 | Use case | Starting point |
 | --- | --- |
-| Standalone Cursor assistant | [Marketplace preview](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent) |
+| Standalone Cursor assistant | [Marketplace preview](https://marketplace.visualstudio.com/items?itemName=tj-barry.cursor-for-vscode) |
 | Develop the extension | [Source development instructions](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md#build-from-source-developers-only) |
 
 ## What it does

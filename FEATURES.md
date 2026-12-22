@@ -16,7 +16,7 @@ An independent AI coding assistant for VS Code using your existing Cursor accoun
 ## Quick install
 
 1. Install [desktop VS Code](https://code.visualstudio.com/) 1.110 or newer and [Node.js](https://nodejs.org/) 22.13 or newer (including npm).
-2. Install the [Marketplace pre-release](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent) in VS Code's Extensions view.
+2. Install the [Marketplace pre-release](https://marketplace.visualstudio.com/items?itemName=tj-barry.cursor-for-vscode) in VS Code's Extensions view.
 3. Run **Cursor: Setup SDK Runtime**. Choose **Copy install command**, paste it into the VS Code terminal (PowerShell on Windows), let npm finish, then run **Developer: Reload Window**.
 4. Open a trusted local folder, run **Cursor: Connect Account**, sign in to your personal or enterprise Cursor account, and run **Cursor: Open**.
 

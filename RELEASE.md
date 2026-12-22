@@ -10,7 +10,7 @@ The extension is an independent public MIT-licensed preview. Use a verified main
 4. With explicit maintainer authorization, run the same workflow on unchanged main with operation **publish**, entering the successful build run ID and the independently verified SHA-256. The workflow checks the source revision, workflow identity and exact artifact digest before publishing using the existing Marketplace Trusted Publishing policy. It cannot publish from a push or pull request.
 5. Verify the Marketplace version and documentation. Once listed, VS Code can distribute updates normally to users on the pre-release channel.
 
-Publisher: **tj-barry** (T.J. Barry Extensions). Extension ID: **tj-barry.workspace-agent**. The Marketplace channel is pre-release. No PAT or repository secret is required. Never bypass the review or publish a package containing the proprietary Cursor SDK. If any public disclosure is uncertain, stop before publication.
+Publisher: **tj-barry** (T.J. Barry Extensions). Extension ID: **tj-barry.cursor-for-vscode**. The Marketplace channel is pre-release. No PAT or repository secret is required. Never bypass the review or publish a package containing the proprietary Cursor SDK. If any public disclosure is uncertain, stop before publication.
 
 ## Manual distribution
 
