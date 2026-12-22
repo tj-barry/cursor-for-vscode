@@ -1,9 +1,9 @@
 {
   "name": "workspace-agent",
   "displayName": "Cursor for VS Code (unofficial)",
-  "description": "Independent VS Code coding agent using your own Cursor account and separately installed official SDK.",
+  "description": "Independent AI coding assistant for desktop VS Code using your own Cursor account and the separately installed official SDK.",
   "publisher": "tj-barry",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "private": true,
   "engines": {
     "vscode": "^1.110.0",
@@ -164,10 +164,5 @@
   "bugs": {
     "url": "https://github.com/tj-barry/cursor-for-vscode/issues"
   },
-  "homepage": "https://github.com/tj-barry/cursor-for-vscode",
-  "__metadata": {
-    "installedTimestamp": 1797773275627,
-    "targetPlatform": "undefined",
-    "size": 14002247
-  }
+  "homepage": "https://github.com/tj-barry/cursor-for-vscode"
 }
