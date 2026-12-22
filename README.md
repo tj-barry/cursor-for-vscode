@@ -1,69 +1,64 @@
-# Cursor for VS Code (unofficial)
+# Cursor for VS Code
 
-An independent AI coding assistant for VS Code using your existing Cursor account and the supported Cursor SDK. This free, MIT-licensed client is **not affiliated with or endorsed by Anysphere or Microsoft**. Cursor's SDK, service, models, usage, pricing and trademarks remain subject to their respective terms. The extension does not resell Cursor access.
+**An independent AI coding assistant for desktop VS Code, using your existing Cursor account.**
 
-## Features
+This free, MIT-licensed client uses the supported Cursor SDK. It is unofficial and is not affiliated with or endorsed by Anysphere or Microsoft. Cursor's service, models, pricing and terms apply.
 
-- A compact **Cursor** tab in the Secondary Side Bar, with persistent personal and enterprise sign-in via VS Code SecretStorage.
-- Account-specific model selection, including cost-optimized routing when advertised by the provider.
-- Automatically captured active editor, selection, diagnostics and workspace context. Auto, Ask and Agent modes; scoped approval preferences.
-- Read-only analysis, staged edits and a macOS/Linux native sandbox preview with source-change review.
-- Local conversation history, resume with bounded recent context, and delete saved chats. History starts with this release; previously unsaved chats cannot be recovered.
-- Browser testing in an isolated Chrome instance or an optional existing-Chrome companion, with managed tab groups, an in-page visual pointer, batched verified actions and end-of-task cleanup of task-created tabs.
-- Usage by saved account: reported tokens, cache-read tokens where supplied, turns and available charged amounts. Account-wide allowance and spend are linked to the official Cursor dashboard rather than estimated.
-- Optional two-way parallel read-only review (additional provider usage), explicit workspace skill selection, and preview support for one trusted HTTP MCP server in staged Agent/Auto.
+[Install](https://github.com/tj-barry/cursor-for-vscode/blob/main/INSTALL.md) · [Features and platform support](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md) · [Security](https://github.com/tj-barry/cursor-for-vscode/blob/main/SECURITY.md)
 
-## Installation
+## Install from the VS Code Marketplace
 
-This is a pre-release. Build the extension with Node.js 22.13 or newer and npm:
+> Marketplace distribution is temporarily paused. The following installation instructions apply when a reviewed release is available again.
 
-```sh
-npm ci
-npm run check
-npm test
-npm run package:vsix
-```
+Search Extensions for **Cursor for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent). Choose the pre-release version when offered. Run **Cursor: Setup SDK Runtime** after installation and then connect your Cursor account. This extension is free; provider usage may incur charges.
 
-In VS Code, run **Extensions: Install from VSIX**, choose the resulting package, and open the **Cursor** tab in the Secondary Side Bar. The installed package does not include the proprietary Cursor SDK. Run **Cursor: Setup SDK Runtime**, copy the pinned npm install command, execute it in a terminal (PowerShell on Windows), and reload VS Code. This downloads the official SDK into the extension's private storage under Cursor's own terms. A separate installation is needed for each VS Code product/profile storage. Development mode uses the pinned SDK installed by `npm ci`.
+This is a preview. The Marketplace extension keeps the existing identifier `tj-barry.workspace-agent`. Updates are distributed through VS Code's extension update mechanism when enabled. An independently loaded Chrome companion must still be updated separately.
 
-Run **Cursor: Connect Account** for your personal or enterprise Cursor account. Enterprise attribution must be verified in the provider dashboard. Your Cursor subscription and organization policies govern access, billing and model availability. An extension ID/publisher change from a private development build requires a new sign-in; secret storage cannot automatically carry across IDs.
+## Choose your installation
 
-To develop without installing a VSIX:
+| Use case | Starting point |
+| --- | --- |
+| Standalone Cursor assistant | [Marketplace preview](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent) or [v0.7.0 installation bundle](https://github.com/tj-barry/cursor-for-vscode/releases/tag/v0.7.0) |
+| Develop the extension | [Source development instructions](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md#build-from-source-developers-only) |
 
-```sh
-code --new-window --extensionDevelopmentPath="$PWD" "$PWD/demo"
-```
+## What it does
 
-## Browser companion
+- **Code and chat:** account-specific models, editor context, staged edits, scoped approvals and local conversation history.
+- **Engineering:** optional parallel read-only review, workspace skills and limited trusted HTTP MCP integration.
+- **Browser QA:** isolated Chrome or optional paired Chrome companion with managed tabs and cleanup.
+- **Desktop QA:** experimental macOS native desktop interaction, subject to OS permissions.
+- **Usage:** locally recorded provider-reported token usage and charges where available, with the official account dashboard as the billing authority.
 
-Use **Cursor: Configure Chrome Companion**, select **Use existing Chrome / Pair companion**, and follow the instructions to load the included unpacked companion and paste its pairing code into Chrome. You may prefer isolated Chrome for testing accounts or environments that must not share the normal browser session. Leave user-owned tabs outside the managed tab group; the companion cleans up task-created tabs after each turn. Chrome's debugger and site-access controls still apply.
+## Quick start
 
-The companion is a separate unpacked extension, not distributed through the Chrome Web Store. The VS Code extension and companion are not expected to control browser credential, payment or host-file inputs. See [SECURITY.md](SECURITY.md).
+1. Install desktop VS Code 1.110+ and Node.js 22.13+ with npm.
+2. Install the Marketplace pre-release from Extensions, or extract a GitHub installation bundle and choose **Extensions: Install from VSIX**.
+3. Run **Cursor: Setup SDK Runtime** and follow the generated official SDK installation command. Reload VS Code.
+4. Open a trusted local workspace, run **Cursor: Connect Account**, then **Cursor: Open**.
 
-## History, reviews, skills and MCP
+The Cursor SDK is installed separately under the provider's terms. Follow the [full installation guide](https://github.com/tj-barry/cursor-for-vscode/blob/main/INSTALL.md) for upgrades and troubleshooting.
 
-- The clock button opens saved conversations for the currently selected account and workspace, with open and delete actions. Messages are stored locally in VS Code extension storage; they are not separately synchronized by the extension. Reopening a conversation uses bounded recent text as context, not a persistent underlying SDK session or restored edit checkpoints.
-- Turn on **Parallel** when two read-only investigations would help. Reviewers get separate scoped virtual filesystems and a limited number of model steps. They cannot edit, run terminal commands, invoke MCP or control the desktop. Parallel mode is opt-in and uses staged rather than native execution. The provider may bill the additional requests. It is not unrestricted parallel write orchestration.
-- **Skill** picks a local `.cursor/skills/<name>/SKILL.md` or `.agents/skills/<name>/SKILL.md` for the next prompt. The selected instruction does not expand tool access, execute scripts, or bypass approvals.
-- **MCP** connects to a user-selected trusted HTTP MCP endpoint (HTTPS or loopback HTTP). Only staged editing-capable turns use it. External calls requiring SDK approval respect the current scoped approval policy; Ask mode does not expose external MCP tools. No stdio process launching, OAuth, credential-bearing endpoint URLs, or automatic MCP configuration discovery in this preview. Verify each server's behavior before use.
+## Browser and desktop testing
+
+[Chrome companion guide](https://github.com/tj-barry/cursor-for-vscode/blob/main/chrome-companion/README.md)
+
+Prefer isolated Chrome when testing should not use your personal browser session. For an existing Chrome session, install the optional unpacked companion from the appropriate permanent bundle folder and pair it using **Cursor: Configure Chrome Companion**.
+
+The companion shares the selected Chrome profile; managed-tab scope and cleanup matter. Updating a VSIX does not update a separately loaded unpacked Chrome companion.
+
+macOS desktop testing requires the indicated helper's Accessibility and Screen Recording permissions. Do not grant unrelated helpers access or bypass enterprise policy. A connectivity diagnostic is not a completed application acceptance test.
 
 ## Platform status
 
 | Capability | macOS | Windows | Linux |
 | --- | --- | --- | --- |
-| Staged code, chat, history, account, usage | Ready for live preview | Designed; CI/host validation pending | Designed; CI/host validation pending |
-| Browser QA | Live user-verified on macOS | Installed Chrome required; live validation pending | Installed Chrome required; live validation pending |
-| Native sandbox shell | macOS live diagnostic passed | Disabled pending sandbox validation | Beta; validation pending |
-| Native desktop UI | Experimental macOS Accessibility/Screen Recording | Not implemented/validated | Not implemented |
+| Staged code, chat, history | Live preview | CI passed; live acceptance pending | CI passed; live acceptance pending |
+| Browser QA | Live browser capability verified | Chrome required; live acceptance pending | Chrome required; live acceptance pending |
+| Native sandbox | Live diagnostic passed | Disabled pending validation | Beta; validation pending |
+| Native desktop | Experimental | Not implemented/validated | Not implemented |
 
-This is not a VS Code Marketplace certification, a production security assessment or a claim of feature parity with other assistants. Actual Windows native shell and desktop automation need independent Windows hardware/VM and boundary tests before activation.
-
-## Usage and privacy
-
-Tracked totals start when this version is used and are local to your selected account profile and installation, not a provider billing-cycle balance. Charges can be delayed, unavailable or zero for included usage. Cached token reads are reported separately where available and are not necessarily priced like uncached input. Use the official account dashboard for authoritative entitlement and charges.
-
-See [SECURITY.md](SECURITY.md) for workspace, data, approval, chat-history and third-party tool considerations. The extension is free, but model usage may be billed by Cursor.
+See the [feature and platform reference](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md) for detailed constraints, privacy, usage and development instructions.
 
 ## License
 
-Original extension source: [MIT](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependencies and provider licensing. The Cursor SDK is not redistributed in the VSIX.
+[MIT](https://github.com/tj-barry/cursor-for-vscode/blob/main/LICENSE) · [Third-party notices](https://github.com/tj-barry/cursor-for-vscode/blob/main/THIRD_PARTY_NOTICES.md). The VSIX does not redistribute the proprietary Cursor SDK.

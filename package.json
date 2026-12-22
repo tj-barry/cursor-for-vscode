@@ -1,9 +1,9 @@
 {
   "name": "workspace-agent",
   "displayName": "Cursor for VS Code (unofficial)",
-  "description": "Independent VS Code coding agent using your own Cursor account and separately installed official SDK.",
+  "description": "Independent AI coding assistant for desktop VS Code using your own Cursor account and the separately installed official SDK.",
   "publisher": "tj-barry",
-  "version": "0.7.0",
+  "version": "0.7.6",
   "private": true,
   "engines": {
     "vscode": "^1.110.0",
@@ -110,6 +110,22 @@
       {
         "command": "workspaceAgent.skill",
         "title": "Cursor: Choose Workspace Skill"
+      },
+      {
+        "command": "workspaceAgent.revokeOrchestration",
+        "title": "Cursor: Revoke Saved Integration Permission"
+      },
+      {
+        "command": "workspaceAgent.verifyChromeCompanion",
+        "title": "Cursor: Verify Chrome Companion (Synthetic Diagnostic)"
+      },
+      {
+        "command": "workspaceAgent.releaseChromeCompanion",
+        "title": "Cursor: Release Idle Chrome Companion Connection"
+      },
+      {
+        "command": "workspaceAgent.revokeExperienceOrchestration",
+        "title": "Cursor: Revoke External Testing Permission"
       }
     ]
   },

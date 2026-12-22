@@ -24,7 +24,18 @@ async function cleanupOwned(turn=null){let closed=0,preserved=0,failed=0;for(con
  try{await chrome.tabs.remove(id);owned.delete(id);managed.delete(id);closed++;}catch{failed++;}
  }await save();return{closed,preserved,failed};}
 async function disconnectCleanup(){await release();return cleanupOwned();}
-chrome.tabs.onUpdated.addListener((id,change,tab)=>{const owner=owned.get(id);if(owner&&(tab.groupId!==group||tab.pinned||change.url&&change.url!=="about:blank"&&originOf(change.url)!==owner.origin))owned.delete(id);if(attached.has(id)&&(tab.groupId!==group||!managed.has(id)||change.url&&change.url!=="about:blank"&&originOf(change.url)!==active?.origin))void detach(id);});
+// tab update events can contain a pre-grouping or pre-navigation snapshot. Never
+// revoke ownership using an old event: re-read the exact tab and confirm the
+// ownership record still belongs to this task after the asynchronous read.
+async function reconcileTabUpdate(id){
+ const owner=owned.get(id),scope=active,wasAttached=attached.has(id);if(!owner&&!wasAttached)return;
+ const current=await chrome.tabs.get(id).catch(()=>null);if(!current)return;
+ const leftGroup=current.groupId!==group||!managed.has(id),url=current.url||current.pendingUrl;
+ const outside=origin=>!!url&&url!=="about:blank"&&originOf(url)!==origin;
+ if(owner&&owned.get(id)===owner&&(leftGroup||current.pinned||outside(owner.origin)))owned.delete(id);
+ if(wasAttached&&active===scope&&attached.has(id)&&(leftGroup||outside(scope?.origin)))await detach(id);
+}
+chrome.tabs.onUpdated.addListener(id=>{void reconcileTabUpdate(id);});
 chrome.tabs.onRemoved.addListener(id=>{void init().then(async()=>{owned.delete(id);if(managed.delete(id))await save();await detach(id);});});
 chrome.debugger.onDetach.addListener(source=>{attached.delete(source.tabId);logs.delete(source.tabId);});
 chrome.debugger.onEvent.addListener((source,method,p)=>{const tab=source.tabId;if(!attached.has(tab))return;if(method==="Page.frameNavigated"&&!p.frame.parentId){logs.set(tab,{startedAt:new Date().toISOString(),entries:[]});if(p.frame.url!=="about:blank"&&originOf(p.frame.url)!==active?.origin)void detach(tab);}

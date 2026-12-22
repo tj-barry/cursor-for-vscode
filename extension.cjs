@@ -112,11 +112,16 @@ class CursorView{
   }
   async restore(){
     if(this.restored)return;this.restored=true;
-    if(this.browserBackend==="companion"&&!vscode.env.remoteName&&vscode.workspace.isTrusted){try{await this.ensureChromeLink();}catch{/* Explicit companion configuration can report a port or pairing error. */}}
+    // Chrome pairing is retained, but the fixed localhost port is acquired only for explicit browser use.
     if(!this.active&&this.profiles.length===1){this.active=this.profiles[0].id;await this.context.workspaceState.update(ACTIVE,this.active);}
     if(!sdkRoot(this.context.globalStorageUri.fsPath)){this.state("SDK not installed. Run Cursor: Setup SDK Runtime.");return;}
     if(this.profile()){await this.restoreHistory();await this.refreshUsage();try{await this.refresh();}catch{this.models=[];this.modelId="";this.state("Account needs attention. Reconnect or refresh.");}}
     else this.state("Connect or choose your Cursor account.");
+  }
+  async ensureOrchestrationReady(){
+    if(this.orchestrationReady)return this.orchestrationReady;
+    this.orchestrationReady=(async()=>{if(this.modelId&&this.profile())return;if(!this.active&&this.profiles.length===1){this.active=this.profiles[0].id;await this.context.workspaceState.update(ACTIVE,this.active);}if(!this.profile())throw new SafeError("Connect or choose your Cursor account.");if(!this.modelId)await this.refresh();})();
+    try{await this.orchestrationReady;}finally{this.orchestrationReady=null;}
   }
   async resolveWebviewView(view){
     this.view=view;const w=view.webview,root=this.context.extensionUri;
@@ -247,24 +252,24 @@ class CursorView{
     const wasComputer=this.computerMode!=="off";if(level!=="full"&&this.computer?.autonomous){await this.disposeSession();await this.closeComputer();}
     this.approval=level;if(level!=="full")await this.context.workspaceState.update(APPROVAL,level);else if(wasComputer){await this.disposeSession();await this.closeComputer();await this.selectComputer("auto");return;}this.state("Approval: "+({ask:"Ask",auto:"Auto-approve",full:"Full access (scoped)"}[level]));
   }
-  async closeComputer(){const c=this.computer;this.computer=null;this.computerMode="off";if(c)await c.close().catch(()=>{});}
+  async closeComputer(keepLink=false){const c=this.computer;this.computer=null;this.computerMode="off";if(c)await c.close().catch(()=>{});if(!keepLink&&this.chromeLink){const link=this.chromeLink;this.chromeLink=null;await link.close().catch(()=>{});}}
   async selectComputer(mode){
     if(!["off","auto","browser","desktop"].includes(mode)||mode===this.computerMode)return;
     if(mode==="auto"&&this.approval!=="full")throw new SafeError("Computer Auto requires Full access so the agent can choose targets.");
     if(mode==="off"){await this.disposeSession();await this.closeComputer();this.state("Computer tools disabled.");return;}
     if(!vscode.workspace.isTrusted||!this.profile()||vscode.env.remoteName)throw new SafeError("Computer control requires an authenticated trusted local workspace.");
     let control;const companion=mode!=="desktop"&&this.browserBackend==="companion";
-    if(companion){await this.ensureChromeLink();if(!this.chromeLink?.connected)throw new SafeError("Chrome companion is not connected. Run Cursor: Configure Chrome Companion and pair it in Chrome.");}
+    const connect=async()=>{if(!companion)return;await this.ensureChromeLink();await this.waitForChromeLink();if(!this.chromeLink?.connected){await this.closeComputer();throw new SafeError("Chrome companion is not connected. Run Cursor: Configure Chrome Companion and pair it in Chrome.");}};
     const makeBrowser=companion?origin=>new CompanionBrowser(origin,this.chromeLink):origin=>new BrowserControl(origin,{allowPublic:true});
     if(this.approval==="full"){
-      control=new AutonomousComputerControl({mode,makeBrowser,...(companion?{listManagedTabs:async()=>(await this.chromeLink.request("list")).filter(t=>testOrigin(t.url)),companion:true}:{}),extensionPath:this.context.extensionPath,storagePath:this.context.globalStorageUri.fsPath,desktopSupported:process.platform==="darwin"&&!vscode.env.remoteName});
-      await this.disposeSession();await this.closeComputer();this.computer=control;this.computerMode=mode;this.state("Full access · "+(companion?"Chrome Cursor group":"automatic computer target selection")+" enabled.");return;
+      await connect();control=new AutonomousComputerControl({mode,makeBrowser,...(companion?{listManagedTabs:async()=>(await this.chromeLink.request("list")).filter(t=>testOrigin(t.url)),companion:true}:{}),extensionPath:this.context.extensionPath,storagePath:this.context.globalStorageUri.fsPath,desktopSupported:process.platform==="darwin"&&!vscode.env.remoteName});
+      await this.disposeSession();await this.closeComputer(companion);this.computer=control;this.computerMode=mode;this.state("Full access · "+(companion?"Chrome Cursor group":"automatic computer target selection")+" enabled.");return;
     }
     if(mode==="browser"){
       const raw=await vscode.window.showInputBox({prompt:"Web app URL for testing (local HTTP(S) or public HTTPS)",value:"http://localhost:3000",validateInput:v=>testOrigin(v)?undefined:"Use a loopback HTTP(S) or public HTTPS URL without credentials."});if(!raw)return;
       const origin=testOrigin(raw);if(!origin)return;
       if(!await vscode.window.showWarningMessage("Allow Cursor to test "+origin+(companion?" in your existing managed Chrome group? This uses your existing browser session and normal network; page actions may use signed-in state.":" in a separate Chrome session? Direct tool navigation and intercepted requests are limited to this origin, but this is not a network sandbox.")+" Page content and requested screenshots may be shared with the selected hosted model. Use approved test data only.",{modal:true},"Allow browser testing"))return;
-      control=makeBrowser(origin);
+      await connect();control=makeBrowser(origin);
     }else{
       if(process.platform!=="darwin")throw new SafeError("Desktop control currently requires macOS. Windows UI Automation support is not yet available.");
       this.state("Preparing macOS desktop bridge…");let bridge;
@@ -273,11 +278,22 @@ class CursorView{
         control=new DesktopControl(bridge,selected.app);bridge=null;
       }finally{if(bridge)await fs.rm(bridge.scratch,{recursive:true,force:true}).catch(()=>{});}
     }
-    if(control){await this.disposeSession();await this.closeComputer();this.computer=control;this.computerMode=mode;this.state(mode==="browser"?"Browser target: "+control.origin:"Desktop target: "+control.app.name);}
+    if(control){await this.disposeSession();await this.closeComputer(companion);this.computer=control;this.computerMode=mode;this.state(mode==="browser"?"Browser target: "+control.origin:"Desktop target: "+control.app.name);}
   }
   async ensureChromeLink(){
     if(this.chromeLink?.server)return;const token=await this.context.secrets.get(CHROME_SECRET);if(!token)throw new SafeError("Chrome has not been paired. Run Cursor: Configure Chrome Companion.");
     const link=new ChromeLink(token);try{await link.start();this.chromeLink=link;}catch(e){throw new SafeError(e.message);}
+  }
+  async waitForChromeLink(){for(let i=0;i<35&&this.chromeLink&&!this.chromeLink.connected;i++)await new Promise(resolve=>setTimeout(resolve,1000));}
+  async verifyChromeCompanion(){
+    if(vscode.env.remoteName||!vscode.workspace.isTrusted||this.turnActive||this.computerMode!=="off")throw new SafeError("Use an idle trusted local workspace with Computer off.");
+    if(this.browserBackend!=="companion")throw new SafeError("Select the paired Chrome companion backend first.");
+    if(await vscode.window.showWarningMessage("Run a deterministic Chrome companion diagnostic? It creates a loopback-only synthetic page, tests controls and screenshots, then closes only its own tab. No model or real site is involved.",{modal:true},"Run diagnostic")!=="Run diagnostic")return;
+    const existing=!!this.chromeLink?.server;
+    try{await this.ensureChromeLink();await this.waitForChromeLink();const checks=await require("./companion-smoke.cjs").verifyCompanion(this.chromeLink);
+    this.state("Chrome companion diagnostic PASS: "+checks.join(", "));
+    vscode.window.showInformationMessage("Chrome companion diagnostic PASS: "+checks.join(", "));}
+    finally{if(!existing&&this.chromeLink){await this.chromeLink.close();this.chromeLink=null;}}
   }
   async configureChromeCompanion(){
     if(vscode.env.remoteName||!vscode.workspace.isTrusted)throw new SafeError("Chrome companion requires a trusted local VS Code window.");
@@ -601,6 +617,8 @@ function activate(context){
   context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.copyLastResult",()=>p.copyLatestResult()));
   context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.desktopPermissions",()=>p.handle({type:"desktopPermissions"})));
   context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.chromeCompanion",()=>p.handle({type:"chromeCompanion"})));
+  context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.releaseChromeCompanion",async()=>{if(p.turnActive||p.computerMode!=="off"){vscode.window.showWarningMessage("Finish the active browser task first.");return;}await p.closeComputer();p.state("Chrome companion connection released; pairing retained.");}));
+  context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.verifyChromeCompanion",async()=>{try{await p.verifyChromeCompanion();}catch(e){vscode.window.showErrorMessage("Chrome companion diagnostic failed: "+e.message);}}));
   context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.verifyNativeRuntime",()=>p.handle({type:"nativeProbe"})));
   context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.enableNativeRuntime",()=>p.handle({type:"enableNative"})));
   context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.disableNativeRuntime",()=>p.handle({type:"disableNative"})));
@@ -608,6 +626,33 @@ function activate(context){
   context.subscriptions.push(vscode.workspace.onDidChangeTextDocument(e=>{const root=p.nativeRoot;if(root&&e.document.isDirty&&e.document.uri.scheme==="file"&&vscode.workspace.getWorkspaceFolder(e.document.uri)?.uri.toString()===root.uri.toString()&&!p.cancelled)void p.cancel();}));
   context.subscriptions.push(vscode.workspace.onDidChangeWorkspaceFolders(()=>{if(p.nativeRoot&&!vscode.workspace.workspaceFolders?.some(f=>f.uri.toString()===p.nativeRoot.uri.toString()))void p.cancel();}));
   context.subscriptions.push({dispose:()=>{p.clearCheckpoints();void p.cancel().finally(()=>p.disposeSession());}});
+  // Text-only capability: explicit session consent, no SDK credential export or workspace tools.
+  const {createOrchestrationApi,resolveOrchestrationModel}=require("./orchestration-bridge.cjs");
+  const orchestrationV1=createOrchestrationApi({vscode,view:p,storage:context.workspaceState,chooseSession:async workspaceUri=>{
+    const profile=p.profile(),scope=history.scope(profile?.id,workspaceUri);if(!scope)throw new SafeError("Choose a Cursor account first.");
+    const chats=await history.list(context.globalStorageUri.fsPath,scope);if(!chats.length)throw new SafeError("No saved Cursor chats in this account and workspace.");
+    const picked=await vscode.window.showQuickPick(chats.map(c=>({label:c.title||"Untitled chat",description:new Date(c.updated).toLocaleString(),id:c.id})),{title:"Select existing Cursor session context"});return picked?.id;
+  },readSession:async({workspaceUri,profile,id})=>{
+    const scope=history.scope(profile.id,workspaceUri);if(!scope)throw new SafeError("Selected chat scope unavailable.");const c=await history.load(context.globalStorageUri.fsPath,scope,id);return history.recent(c.messages,12000);
+  },generate:async({profile,model,prompt,valid})=>{
+    const {profile:verified,key,Cursor}=await p.credential();if(verified.id!==profile.id||!valid())throw new SafeError("Cursor account or workspace changed.");
+    const resolvedModel=await resolveOrchestrationModel({Cursor,key,selection:model,valid});
+    const lib=await sdk(),scratch=await fs.mkdtemp(path.join(os.tmpdir(),"cursor-orchestration-"));let agent,run,timer;let tokens=null,cacheReadTokens=null,chargedCents=null;const id=crypto.randomUUID(),sessionId=crypto.randomUUID(),sessionAt=Date.now();
+    try{
+      const empty=new WorkspaceTree({entries:[],readOnly:true,readFile:async()=>{throw new SafeError("No workspace access.");},validateNew:async()=>{throw new SafeError("No workspace access.");}});
+      const virtual=lib.unionFs({"/repo":empty}),reject=async()=>({kind:"rejected",reason:"Text-only orchestration."});
+      agent=await lib.Agent.create({apiKey:key,model:resolvedModel,tools:[],mcpServers:{},local:{cwd:scratch,fs:virtual,reportedWorkspacePath:"/repo",settingSources:["team","mdm"],onToolApproval:reject,store:new lib.JsonlLocalAgentStore(path.join(scratch,"state"))}});
+      if(!valid())throw new SafeError("Cursor orchestration authority changed.");
+      run=await agent.send(prompt,{model:resolvedModel,limits:{maxSteps:3,maxOutputTokens:16000},local:{fs:virtual,reportedWorkspacePath:"/repo",onToolApproval:reject}});timer=setTimeout(()=>void run.cancel().catch(()=>{}),300000);timer.unref?.();let result="";
+      for await(const event of run.stream()){if(!valid()){await run.cancel().catch(()=>{});throw new SafeError("Cursor orchestration authority changed.");}if(event.type==="tool_call"){await run.cancel().catch(()=>{});throw new SafeError("Unexpected tool call in text-only orchestration.");}if(event.type==="assistant")for(const b of event.message?.content??[])if(b.type==="text"){result+=b.text;if(result.length>2000000){await run.cancel().catch(()=>{});throw new SafeError("Cursor orchestration response too large.");}}}
+      const finished=await run.wait();tokens=usageLedger.tokenCount(finished.usage?.totalTokens);cacheReadTokens=usageLedger.tokenCount(finished.usage?.cacheReadTokens);chargedCents=(await usageLedger.reportedBilling(agent))?.chargedCents??null;if(finished.status!=="finished"||!valid())throw new SafeError("Cursor orchestration did not finish.");return result;
+    }finally{clearTimeout(timer);if(run)try{await usageLedger.recordUsage(context.globalStorageUri.fsPath,profile.id,{id,sessionId,sessionAt,at:Date.now(),tokens,cacheReadTokens,chargedCents});}catch{}if(agent)try{await agent[Symbol.asyncDispose]();}catch{}await fs.rm(scratch,{recursive:true,force:true}).catch(()=>{});}
+  }});
+  context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.revokeOrchestration",async()=>{await orchestrationV1.revoke();vscode.window.showInformationMessage("Saved Cursor orchestration permission revoked for this workspace.");}));
+  const {createExperienceApi,desktopDiagnostic}=require("./experience-bridge.cjs");
+  const orchestrationExperienceV1=createExperienceApi({vscode,view:p,storage:context.workspaceState,makeBrowser:origin=>new BrowserControl(origin),desktop:()=>desktopDiagnostic({extensionPath:context.extensionPath,storagePath:context.globalStorageUri.fsPath,compileBridge,permissionStatus,DesktopControl}),chrome:async()=>{if(p.browserBackend!=="companion")throw Error("Pair Chrome companion first.");const existing=!!p.chromeLink?.server;try{await p.ensureChromeLink();await p.waitForChromeLink();return await require("./companion-smoke.cjs").verifyCompanion(p.chromeLink);}finally{if(!existing&&p.chromeLink){await p.chromeLink.close();p.chromeLink=null;}}}});
+  context.subscriptions.push(vscode.commands.registerCommand("workspaceAgent.revokeExperienceOrchestration",()=>orchestrationExperienceV1.revoke()));
+  return {orchestrationV1,orchestrationExperienceV1};
 }
 function deactivate(){}
 module.exports={activate,deactivate};
