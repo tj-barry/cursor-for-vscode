@@ -1,47 +1,29 @@
 name: Publish Marketplace preview
 on:
-  push:
-    branches: [main]
-    paths: [package.json]
   workflow_dispatch:
-
+    inputs:
+      operation:
+        description: Build for review or publish an already reviewed archive
+        required: true
+        default: build
+        type: choice
+        options: [build, publish]
+      build_run_id:
+        description: Successful build run ID (publish only)
+        required: false
+        type: string
+      reviewed_sha256:
+        description: SHA-256 of independently reviewed VSIX (publish only)
+        required: false
+        type: string
 permissions:
   contents: read
-
 concurrency:
   group: marketplace-preview
   cancel-in-progress: false
-
 jobs:
-  release:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    outputs:
-      publish: ${{ steps.version.outputs.publish }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - id: version
-        env:
-          BEFORE: ${{ github.event.before }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          current=$(node -p "require('./package.json').version")
-          if [ "$EVENT" = workflow_dispatch ]; then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
-          else
-            previous=$(git show "$BEFORE:package.json" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
-            if [ "$current" != "$previous" ]; then
-              echo "publish=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "publish=false" >> "$GITHUB_OUTPUT"
-            fi
-          fi
   test:
-    needs: release
-    if: needs.release.outputs.publish == 'true'
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'build'
     strategy:
       fail-fast: false
       matrix:
@@ -71,31 +53,8 @@ jobs:
           cache: npm
       - run: npm ci --omit=dev
       - run: npm run package:vsix -- --out marketplace-preview.vsix
-      - name: Verify publishable archive
-        run: |
-          python3 - <<'PY'
-          import json, zipfile, pathlib, xml.etree.ElementTree as ET
-          expected = json.loads(pathlib.Path('package.json').read_text())
-          with zipfile.ZipFile('marketplace-preview.vsix') as z:
-              names = z.namelist()
-              normalized = {name.lower() for name in names}
-              p = json.loads(z.read('extension/package.json'))
-              assert p['publisher'] == expected['publisher'] == 'tj-barry'
-              assert p['name'] == expected['name'] == 'workspace-agent'
-              assert p['version'] == expected['version']
-              assert p['license'] == 'MIT'
-              for required in ('extension/readme.md', 'extension/changelog.md', 'extension/extension.cjs'):
-                  assert required in normalized, required
-              assert normalized.intersection({'extension/license', 'extension/license.txt', 'extension/license.md'}), 'Missing license'
-              prohibited = ('extension/node_modules/@cursor/', 'extension/node_modules/@statsig/', 'extension/test/', 'extension/.github/', 'extension/.vscode/', 'extension/demo/', 'extension/fixtures/')
-              for name in names:
-                  path = pathlib.PurePosixPath(name)
-                  assert not name.startswith(prohibited), name
-                  assert not any(part == '.env' or part.startswith('.env.') for part in path.parts), name
-              root = ET.fromstring(z.read('extension.vsixmanifest'))
-              assert any(e.attrib.get('Id') == 'Microsoft.VisualStudio.Code.PreRelease' and e.attrib.get('Value', '').lower() == 'true' for e in root.iter()), 'Not a preview VSIX'
-          PY
-          sha256sum marketplace-preview.vsix > marketplace-preview.vsix.sha256
+      - run: python3 scripts/audit-vsix.py marketplace-preview.vsix
+      - run: sha256sum marketplace-preview.vsix > marketplace-preview.vsix.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: marketplace-preview
@@ -103,19 +62,40 @@ jobs:
             marketplace-preview.vsix
             marketplace-preview.vsix.sha256
           if-no-files-found: error
+          retention-days: 3
   publish:
-    needs: package
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'publish'
     runs-on: ubuntu-latest
     environment: marketplace
     permissions:
       contents: read
+      actions: read
       id-token: write
     steps:
+      - name: Validate reviewed build identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.build_run_id }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha256 }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$REVIEWED_SHA" =~ ^[0-9a-f]{64}$ ]]
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/marketplace-publish.yml" --jq '.id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e --arg sha "$CURRENT_SHA" --argjson workflow "$workflow_id" '.head_sha == $sha and .head_branch == "main" and .workflow_id == $workflow and .event == "workflow_dispatch" and .conclusion == "success"'
       - uses: actions/download-artifact@v4
         with:
           name: marketplace-preview
-      - run: sha256sum --check marketplace-preview.vsix.sha256
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
+      - name: Verify exact approved bytes
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha256 }}
+        run: |
+          set -euo pipefail
+          sha256sum --check marketplace-preview.vsix.sha256
+          printf '%s  marketplace-preview.vsix\n' "$REVIEWED_SHA" | sha256sum --check
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

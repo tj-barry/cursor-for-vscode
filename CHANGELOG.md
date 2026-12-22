@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.7.7 (Marketplace preview)
 
 - Clarify standalone installation, usage and browser companion guidance.
+- Require an explicit review of the exact release archive before Marketplace publication. No new runtime capability is claimed.
 
 ## 0.7.6 (Marketplace preview)
 
