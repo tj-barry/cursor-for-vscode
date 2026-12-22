@@ -3,30 +3,14 @@
 
 ## Marketplace installation
 
-> Marketplace distribution is temporarily paused. Use these instructions only when a reviewed release is available again.
-
 1. Open desktop VS Code 1.110+ and select **Extensions**.
 2. Search for **Cursor for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent). Select the pre-release channel and install.
 3. Follow sections 4 and 5 for the required separately installed Cursor SDK and account setup. Use **Cursor: Configure Chrome Companion > Reveal Chrome companion folder** if you need the optional companion. Copy its complete folder to a permanent location before loading it into Chrome.
 4. Enable normal VS Code extension auto-updates if desired. Independently installed Chrome companions are not automatically updated.
 
-The following instructions cover the historical 0.7.0 GitHub release as an alternative. No Marketplace account, Chrome Web Store account, source build or clone is required for that alternative.
+## 1. Optional offline installation
 
-## 1. Download
-
-[**Download the complete installation ZIP**](https://github.com/tj-barry/cursor-for-vscode/releases/download/v0.7.0/cursor-for-vscode-0.7.0-install.zip).
-
-Extract it to a permanent folder you own (for example, `~/Applications/CursorForVSCode` on macOS, or `%LOCALAPPDATA%\CursorForVSCode` on Windows). Keep the extracted Chrome companion folder in place if you install it in Chrome.
-
-The bundle contains:
-
-- `cursor-for-vscode-0.7.0.vsix`: the VS Code extension.
-- `chrome-companion/`: the optional unpacked Google Chrome extension (v0.1.1).
-- `INSTALL.md`: this guide.
-- `SHA256SUMS.txt`: checksums for the VSIX and companion files.
-- `LICENSE`: MIT license for the original project.
-
-Alternatively, download the [VSIX](https://github.com/tj-barry/cursor-for-vscode/releases/download/v0.7.0/cursor-for-vscode-0.7.0.vsix) and [Chrome companion ZIP](https://github.com/tj-barry/cursor-for-vscode/releases/download/v0.7.0/cursor-browser-companion-0.1.1.zip) separately. Only the VSIX is required for coding/chat.
+If the Marketplace is unavailable, obtain a verified VSIX from the maintainer, verify its published checksum, and use the manual installation steps in section 3. The optional Chrome companion is included in the VSIX and can be copied to a permanent folder using the extension command.
 
 ## 2. Prerequisites
 
@@ -42,13 +26,13 @@ Alternatively, download the [VSIX](https://github.com/tj-barry/cursor-for-vscode
 1. Open VS Code.
 2. Open the Command Palette: **Cmd+Shift+P** (macOS) or **Ctrl+Shift+P** (Windows/Linux).
 3. Search for **Extensions: Install from VSIX** and select the command.
-4. Choose `cursor-for-vscode-0.7.0.vsix` from the extracted folder.
+4. Choose the verified VSIX file.
 5. Reload VS Code if requested.
 
 Alternatively, if the VS Code CLI is on your PATH, open a terminal in the extracted folder:
 
 ```sh
-code --install-extension cursor-for-vscode-0.7.0.vsix
+code --install-extension /path/to/verified-extension.vsix
 ```
 
 You do not need to sign into the VS Code Marketplace.
@@ -81,13 +65,13 @@ This enables browser testing in your existing Chrome session instead of an isola
 
 1. In your normal Chrome profile, open `chrome://extensions`.
 2. Enable **Developer mode** (top right).
-3. Click **Load unpacked**, select the extracted `chrome-companion` folder itself (the folder containing `manifest.json`), and confirm. If you already loaded a different copy of the companion, don't load two copies; use the existing entry or remove the old one and load this permanent copy.
+3. Click **Load unpacked**, select the permanent `chrome-companion` folder itself (the folder containing `manifest.json`), and confirm. If you already loaded a different copy of the companion, don't load two copies; use the existing entry or remove the old one and load this permanent copy.
 4. Find **Cursor Browser Companion (Independent)** in Chrome's Extensions menu (puzzle-piece icon), and optionally pin it.
 5. Back in VS Code, run **Cursor: Configure Chrome Companion** and choose **Use existing Chrome / Pair companion**. Read the scope warning and confirm only if you want this browser backend. A pairing code is copied to your clipboard.
 6. Open the companion popup in Chrome, paste the code into **Pairing code from VS Code**, then click **Pair**.
 7. Wait for **Connected** in the popup. The extension uses a local authenticated connection to VS Code; keep the VS Code window open. Do not share the pairing code.
 
-The companion files are also included inside the VSIX: use **Cursor: Configure Chrome Companion > Reveal Chrome companion folder** if you did not download the ZIP. We recommend the permanent extracted folder instead, so a VS Code extension update does not invalidate Chrome's load path.
+The companion files are also included inside the VSIX: use **Cursor: Configure Chrome Companion > Reveal Chrome companion folder** if you installed the extension from the Marketplace. We recommend copying the companion to a permanent folder, so a VS Code extension update does not invalidate Chrome's load path.
 
 ### Try a browser test
 
@@ -102,7 +86,7 @@ Look for the Cursor tab group and visual agent pointer during interactions. Your
 ## 7. Updates and removal
 
 - Marketplace installations can receive updates automatically when VS Code extension auto-updates and the pre-release channel are enabled. Pause active testing and verify compatibility before changing versions.
-- Check [GitHub Releases](https://github.com/tj-barry/cursor-for-vscode/releases) for newer packages; VSIX sideloads do not auto-update by default. Reinstall a newer VSIX through **Extensions: Install from VSIX** (same extension ID), then reload. Follow its release notes for any SDK changes.
+- For manually distributed packages, obtain a newer verified VSIX from the maintainer; sideloads do not auto-update by default. Reinstall a newer VSIX through **Extensions: Install from VSIX** (same extension ID), then reload. Follow its release notes for any SDK changes.
 - For a new Chrome companion version, extract it into a permanent folder, disconnect the old companion, remove its unpacked entry, load the new folder and pair again. If keeping the same folder, update its files while the companion is disabled and use Chrome's **Reload** control.
 - To disconnect Chrome, click **Disconnect** in its popup and reset the pairing in VS Code. To remove the companion, use **Remove** at `chrome://extensions`.
 - To remove the VS Code extension, disconnect the Cursor account in the panel, delete any saved chats you no longer want from conversation history, and uninstall the extension in the Extensions view. Uninstalling may leave local extension storage behind; review that separately if you need to erase it.

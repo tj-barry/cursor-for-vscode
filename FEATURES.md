@@ -13,22 +13,18 @@ An independent AI coding assistant for VS Code using your existing Cursor accoun
 - Usage by saved account: reported tokens, cache-read tokens where supplied, turns and available charged amounts. Account-wide allowance and spend are linked to the official Cursor dashboard rather than estimated.
 - Optional two-way parallel read-only review (additional provider usage), explicit workspace skill selection, and preview support for one trusted HTTP MCP server in staged Agent/Auto.
 
-## Quick install (no Marketplace account needed)
-
-**[Download the complete installation bundle](https://github.com/tj-barry/cursor-for-vscode/releases/download/v0.7.0/cursor-for-vscode-0.7.0-install.zip)** for macOS, Windows or Linux. No Git checkout, source build or VS Code Marketplace account is required.
+## Quick install
 
 1. Install [desktop VS Code](https://code.visualstudio.com/) 1.110 or newer and [Node.js](https://nodejs.org/) 22.13 or newer (including npm).
-2. Extract the ZIP somewhere permanent, then open VS Code's Command Palette and run **Extensions: Install from VSIX**. Select the included VSIX file.
+2. Install the [Marketplace pre-release](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent) in VS Code's Extensions view.
 3. Run **Cursor: Setup SDK Runtime**. Choose **Copy install command**, paste it into the VS Code terminal (PowerShell on Windows), let npm finish, then run **Developer: Reload Window**.
 4. Open a trusted local folder, run **Cursor: Connect Account**, sign in to your personal or enterprise Cursor account, and run **Cursor: Open**.
 
 **[Full installation, Chrome pairing, upgrades and troubleshooting guide](INSTALL.md)**
 
-Prefer separate downloads? See the [v0.7.0 release assets](https://github.com/tj-barry/cursor-for-vscode/releases/tag/v0.7.0).
-
 ### Optional Chrome companion
 
-The bundle includes an unpacked Chrome extension for testing in your existing browser session. Open `chrome://extensions`, enable Developer mode, click **Load unpacked**, then select the extracted `chrome-companion` folder. In VS Code, run **Cursor: Configure Chrome Companion > Use existing Chrome / Pair companion**. Paste the copied pairing code into the Chrome companion popup and click **Pair**. Select **Browser** or **Computer Auto** in the Cursor panel when testing an authorized site.
+The VSIX includes an unpacked Chrome extension for testing in your existing browser session. Open `chrome://extensions`, enable Developer mode, click **Load unpacked**, then select a permanent copy of the `chrome-companion` folder (reveal it via **Cursor: Configure Chrome Companion**). In VS Code, run **Cursor: Configure Chrome Companion > Use existing Chrome / Pair companion**. Paste the copied pairing code into the Chrome companion popup and click **Pair**. Select **Browser** or **Computer Auto** in the Cursor panel when testing an authorized site.
 
 The existing-Chrome companion shares your normal browser session, including signed-in websites. Prefer the isolated browser for testing that should not use your existing session. The companion operates within managed tabs and cleans up task-created tabs at the end of a turn. Chrome, your organization and OS policies still apply. Read [SECURITY.md](SECURITY.md) before granting access.
 

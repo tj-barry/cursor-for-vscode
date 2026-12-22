@@ -8,8 +8,6 @@ This free, MIT-licensed client uses the supported Cursor SDK. It is unofficial a
 
 ## Install from the VS Code Marketplace
 
-> Marketplace distribution is temporarily paused. The following installation instructions apply when a reviewed release is available again.
-
 Search Extensions for **Cursor for VS Code (unofficial)** by **T.J. Barry Extensions**, or open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent). Choose the pre-release version when offered. Run **Cursor: Setup SDK Runtime** after installation and then connect your Cursor account. This extension is free; provider usage may incur charges.
 
 This is a preview. The Marketplace extension keeps the existing identifier `tj-barry.workspace-agent`. Updates are distributed through VS Code's extension update mechanism when enabled. An independently loaded Chrome companion must still be updated separately.
@@ -18,7 +16,7 @@ This is a preview. The Marketplace extension keeps the existing identifier `tj-b
 
 | Use case | Starting point |
 | --- | --- |
-| Standalone Cursor assistant | [Marketplace preview](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent) or [v0.7.0 installation bundle](https://github.com/tj-barry/cursor-for-vscode/releases/tag/v0.7.0) |
+| Standalone Cursor assistant | [Marketplace preview](https://marketplace.visualstudio.com/items?itemName=tj-barry.workspace-agent) |
 | Develop the extension | [Source development instructions](https://github.com/tj-barry/cursor-for-vscode/blob/main/FEATURES.md#build-from-source-developers-only) |
 
 ## What it does
@@ -32,7 +30,7 @@ This is a preview. The Marketplace extension keeps the existing identifier `tj-b
 ## Quick start
 
 1. Install desktop VS Code 1.110+ and Node.js 22.13+ with npm.
-2. Install the Marketplace pre-release from Extensions, or extract a GitHub installation bundle and choose **Extensions: Install from VSIX**.
+2. Install the Marketplace pre-release from Extensions, or install a verified VSIX using **Extensions: Install from VSIX**.
 3. Run **Cursor: Setup SDK Runtime** and follow the generated official SDK installation command. Reload VS Code.
 4. Open a trusted local workspace, run **Cursor: Connect Account**, then **Cursor: Open**.
 
