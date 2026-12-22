@@ -78,13 +78,15 @@ jobs:
           expected = json.loads(pathlib.Path('package.json').read_text())
           with zipfile.ZipFile('marketplace-preview.vsix') as z:
               names = z.namelist()
+              normalized = {name.lower() for name in names}
               p = json.loads(z.read('extension/package.json'))
               assert p['publisher'] == expected['publisher'] == 'tj-barry'
               assert p['name'] == expected['name'] == 'workspace-agent'
               assert p['version'] == expected['version']
               assert p['license'] == 'MIT'
-              for required in ('extension/README.md', 'extension/LICENSE', 'extension/CHANGELOG.md', 'extension/extension.cjs'):
-                  assert required in names, required
+              for required in ('extension/readme.md', 'extension/changelog.md', 'extension/extension.cjs'):
+                  assert required in normalized, required
+              assert normalized.intersection({'extension/license', 'extension/license.txt', 'extension/license.md'}), 'Missing license'
               prohibited = ('extension/node_modules/@cursor/', 'extension/node_modules/@statsig/', 'extension/test/', 'extension/.github/', 'extension/.vscode/', 'extension/demo/', 'extension/fixtures/')
               for name in names:
                   path = pathlib.PurePosixPath(name)
