@@ -19,6 +19,26 @@ async function runBrowser(spec,{makeBrowser}){
   return {requestId:spec.requestId,revision:spec.revision,artifactHash:spec.artifactHash,kind:'browser-static',passed:results.every(x=>x.passed),results};
  }finally{try{await browser?.close();}finally{server.closeAllConnections?.();await new Promise(r=>server.close(r));}}
 }
+// Application targets must be a newly provisioned loopback listener with a
+// request-bound readiness proof. The caller owns the isolated application
+// lifecycle. BrowserControl blocks all other origins and uses a fresh profile.
+async function runApplication(spec,{makeBrowser,probe=fetch}){
+ assert(/^[a-f0-9]{40}$/.test(spec?.revision)&&/^[a-f0-9-]{36}$/.test(spec?.requestId),'Exact application revision and assignment required');
+ assert(/^http:\/\/127\.0\.0\.1:[1-9][0-9]{0,4}$/.test(spec.origin)&&Number(new URL(spec.origin).port)<=65535,'Application must use a disposable IPv4 loopback port');
+ assert(/^\/[a-zA-Z0-9/_-]*$/.test(spec.route)&&!spec.route.startsWith('//'),'Application route must stay within test origin');
+ assert(/^[a-f0-9]{64}$/.test(spec.artifactHash)&&/^[a-f0-9]{64}$/.test(spec.nonce),'Application scenario and readiness proof required');
+ // Reuse the bounded action validator, not the static HTML result path.
+ scenario({revision:spec.revision,requestId:spec.requestId,html:'',artifactHash:digest(''),steps:spec.steps});
+ assert(spec.steps.some(x=>x.action==='screenshot'),'Application acceptance requires screenshot evidence');
+ const ready=await probe(spec.origin+'/__adct_ready',{redirect:'error',signal:AbortSignal.timeout(3000)});
+ assert(ready.ok&&ready.headers?.get('content-length')!=='0'&&await ready.text()===spec.nonce,'Disposable application readiness proof did not match');
+ let browser;const results=[];
+ try{browser=makeBrowser(spec.origin);await browser.open(spec.route,false);
+  for(const step of spec.steps){let result;switch(step.action){case 'inspect':result=await browser.inspect();break;case 'fill':result=await browser.fill(step.selector,step.value);break;case 'click':result=await browser.click(step.selector);break;case 'select':result=await browser.selectOption(step.selector,step.index);break;case 'assertText':result=await browser.assertText(step.expected);break;case 'reload':result=await browser.reload();break;case 'screenshot':{const image=await browser.screenshot();const bytes=image.content?.find(x=>x.type==='image')?.data;assert(bytes&&bytes.length>100&&bytes.length<=8*1024*1024,'Screenshot missing');result={sha256:digest(Buffer.from(bytes,'base64')),image:bytes};break;}}
+   results.push({action:step.action,passed:step.action==='assertText'?result.passed===true:true,...(step.action==='screenshot'?result:{})});}
+  return {requestId:spec.requestId,revision:spec.revision,artifactHash:spec.artifactHash,kind:'browser-application',passed:results.every(x=>x.passed),results};
+ }finally{await browser?.close();}
+}
 async function desktopDiagnostic({extensionPath,storagePath,compileBridge,permissionStatus,DesktopControl}){
  const bridge=await compileBridge(extensionPath,storagePath);let fixture,proc,control;
  try{const permissions=await permissionStatus(bridge);if(!permissions.accessibility||!permissions.screenRecording)return {status:'UNAVAILABLE',permissions,reason:'Cursor: Configure Desktop Permissions; both Accessibility and Screen Recording are required.'};
@@ -50,13 +70,13 @@ window.center();window.makeKeyAndOrderFront(nil);app.activate(ignoringOtherApps:
 function createExperienceApi({vscode,view,storage,makeBrowser,desktop,chrome}){
  let busy=false;const name='cursor.integrationExperience.v1';
  const root=id=>vscode.workspace.isTrusted&&!vscode.env.remoteName&&vscode.workspace.workspaceFolders?.some(f=>f.uri.toString()===id);
- return Object.freeze({version:1,async authorize({workspaceUri,scope,mode}){
+ return Object.freeze({version:1,async authorize({workspaceUri,scope,mode,application=false}){
   assert(root(workspaceUri)&&/^[a-f0-9]{64}$/.test(scope)&&['persist','resume'].includes(mode),'Trusted local workspace and scope required');
-  const binding={workspaceUri,scope},valid=()=>root(workspaceUri)&&!view.turnActive&&view.computerMode==='off'&&JSON.stringify(storage.get(name))===JSON.stringify(binding);
-  if(mode==='persist'&&JSON.stringify(storage.get(name))!==JSON.stringify(binding)){const yes=await vscode.window.showWarningMessage('Allow an authorized integration to run isolated browser tests on exact-revision HTML fixtures and a disposable desktop diagnostic for this workspace? No existing tabs, arbitrary local origins, credentials, external apps or deployment access. Scope is revoked if the authorized workspace changes.',{modal:true},'Allow scoped testing');assert(yes==='Allow scoped testing','Experience authorization declined');await storage.update(name,binding);}
+  const binding={workspaceUri,scope,...(application?{application:true}:{})},matches=()=>{const stored=storage.get(name);return stored?.workspaceUri===workspaceUri&&stored.scope===scope&&(!application||stored.application===true);},valid=()=>root(workspaceUri)&&!view.turnActive&&view.computerMode==='off'&&matches();
+  if(mode==='persist'&&!matches()){const yes=await vscode.window.showWarningMessage('Allow an authorized integration to run isolated browser tests on exact-revision '+(application?'application listeners and HTML fixtures':'HTML fixtures')+' and a disposable desktop diagnostic for this workspace? No existing tabs, arbitrary local origins, credentials, external apps or deployment access. Scope is revoked if the authorized workspace changes.',{modal:true},'Allow scoped testing');assert(yes==='Allow scoped testing','Experience authorization declined');await storage.update(name,binding);}
   assert(valid(),'Scoped experience permission missing or Cursor busy');const seen=new Set();
   const run=async f=>{assert(valid()&&!busy,'Experience connection unavailable or busy');busy=true;try{const result=await f();assert(valid(),'Experience scope changed');return result;}finally{busy=false;}};
-  return Object.freeze({diagnose:()=>run(async()=>{let browser, native;try{browser={status:'PASS',checks:await chrome()};}catch(e){browser={status:'UNAVAILABLE',reason:String(e.message).slice(0,300)};}try{native=await desktop();}catch(e){native={status:'UNAVAILABLE',reason:String(e.message).slice(0,300)};}return {browser,desktop:native,observedAt:new Date().toISOString()};}),runBrowser:spec=>run(async()=>{scenario(spec);assert(!seen.has(spec.requestId),'Duplicate experience assignment');seen.add(spec.requestId);return runBrowser(spec,{makeBrowser});})});
+  return Object.freeze({diagnose:()=>run(async()=>{let browser, native;try{browser={status:'PASS',checks:await chrome()};}catch(e){browser={status:'UNAVAILABLE',reason:String(e.message).slice(0,300)};}try{native=await desktop();}catch(e){native={status:'UNAVAILABLE',reason:String(e.message).slice(0,300)};}return {browser,desktop:native,observedAt:new Date().toISOString()};}),...(application?{runApplication:spec=>run(async()=>{assert(!seen.has(spec.requestId),'Duplicate experience assignment');seen.add(spec.requestId);return runApplication(spec,{makeBrowser});})}:{}),runBrowser:spec=>run(async()=>{scenario(spec);assert(!seen.has(spec.requestId),'Duplicate experience assignment');seen.add(spec.requestId);return runBrowser(spec,{makeBrowser});})});
  },revoke:()=>storage.update(name,undefined)});
 }
-module.exports={createExperienceApi,desktopDiagnostic,runBrowser,scenario,digest};
+module.exports={createExperienceApi,desktopDiagnostic,runBrowser,runApplication,scenario,digest};
