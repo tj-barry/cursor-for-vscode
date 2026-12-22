@@ -5,7 +5,7 @@ const assert=(value,message)=>{if(!value)throw Error(message);};
 async function verifyCompanion(link,{makeBrowser=origin=>new CompanionBrowser(origin,link)}={}){
  if(!link.connected||link.pending)throw Error('Pair an idle Chrome companion first.');
  const before=await link.request('list');assert(Array.isArray(before)&&!before.length,'For diagnostics, remove any existing tabs from the managed Cursor group first.');
- const id=randomUUID(),route='/control-tower-diagnostic-'+id;
+ const id=randomUUID(),route='/companion-diagnostic-'+id;
  const server=http.createServer((req,res)=>{
   if(req.url!==route){res.writeHead(404);res.end();return;}
   res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','content-security-policy':"default-src 'none'; script-src 'unsafe-inline'"});

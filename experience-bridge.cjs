@@ -22,7 +22,7 @@ async function runBrowser(spec,{makeBrowser}){
 async function desktopDiagnostic({extensionPath,storagePath,compileBridge,permissionStatus,DesktopControl}){
  const bridge=await compileBridge(extensionPath,storagePath);let fixture,proc,control;
  try{const permissions=await permissionStatus(bridge);if(!permissions.accessibility||!permissions.screenRecording)return {status:'UNAVAILABLE',permissions,reason:'Cursor: Configure Desktop Permissions; both Accessibility and Screen Recording are required.'};
-  fixture=await fs.mkdtemp(path.join(os.tmpdir(),'adct-desktop-fixture-'));const id='net.the-barrys.controltower-fixture-'+crypto.randomUUID().replaceAll('-',''),app=path.join(fixture,'ControlTowerFixture.app'),bin=path.join(app,'Contents','MacOS','Fixture');await fs.mkdir(path.dirname(bin),{recursive:true});await fs.writeFile(path.join(app,'Contents','Info.plist'),'<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>'+id+'</string><key>CFBundleExecutable</key><string>Fixture</string><key>CFBundleName</key><string>Control Tower Fixture</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>');
+  fixture=await fs.mkdtemp(path.join(os.tmpdir(),'cursor-desktop-fixture-'));const id='local.cursor.integration-fixture-'+crypto.randomUUID().replaceAll('-',''),app=path.join(fixture,'IntegrationFixture.app'),bin=path.join(app,'Contents','MacOS','Fixture');await fs.mkdir(path.dirname(bin),{recursive:true});await fs.writeFile(path.join(app,'Contents','Info.plist'),'<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>'+id+'</string><key>CFBundleExecutable</key><string>Fixture</string><key>CFBundleName</key><string>Integration Fixture</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>');
   const source=path.join(fixture,'Fixture.swift');await fs.writeFile(source,`import AppKit
 class Target:NSObject {
  let label=NSTextField(labelWithString:"Count: 0")
@@ -33,7 +33,7 @@ let target=Target()
 let app=NSApplication.shared
 app.setActivationPolicy(.regular)
 let window=NSWindow(contentRect:NSRect(x:0,y:0,width:350,height:180),styleMask:[.titled,.closable],backing:.buffered,defer:false)
-window.title="Control Tower Fixture"
+window.title="Integration Fixture"
 target.label.frame=NSRect(x:25,y:100,width:260,height:30)
 let button=NSButton(title:"Increment",target:target,action:#selector(Target.increment))
 button.frame=NSRect(x:25,y:45,width:200,height:30)
@@ -42,18 +42,18 @@ window.contentView?.addSubview(button)
 window.center();window.makeKeyAndOrderFront(nil);app.activate(ignoringOtherApps:true);app.run()
 `);
   await exec('/usr/bin/swiftc',[source,'-o',bin],{timeout:120000,maxBuffer:100000});proc=spawn(bin,[],{stdio:'ignore'});await new Promise((resolve,reject)=>{proc.once('spawn',resolve);proc.once('error',reject);});
-  control=new DesktopControl(bridge,{bundle:id,name:'Control Tower Fixture'},{ownsScratch:false});let observed;for(let i=0;i<20;i++){try{observed=await control.inspect();break;}catch{await new Promise(r=>setTimeout(r,250));}}
-  assert(observed?.window==='Control Tower Fixture','Disposable fixture window not found');const btn=observed.controls.find(x=>x.title==='Increment'&&x.pressable);assert(btn,'Increment control missing');await control.action('press',btn.id);observed=await control.inspect();assert(observed.controls.some(x=>x.text==='Count: 1'||x.title==='Count: 1'),'Observed desktop count did not increment');
+  control=new DesktopControl(bridge,{bundle:id,name:'Integration Fixture'},{ownsScratch:false});let observed;for(let i=0;i<20;i++){try{observed=await control.inspect();break;}catch{await new Promise(r=>setTimeout(r,250));}}
+  assert(observed?.window==='Integration Fixture','Disposable fixture window not found');const btn=observed.controls.find(x=>x.title==='Increment'&&x.pressable);assert(btn,'Increment control missing');await control.action('press',btn.id);observed=await control.inspect();assert(observed.controls.some(x=>x.text==='Count: 1'||x.title==='Count: 1'),'Observed desktop count did not increment');
   const shot=await control.screenshot(),bytes=shot.content?.[0]?.data;assert(bytes?.length>100,'Desktop screenshot unavailable');return {status:'PASS',permissions,checks:['fixture window inspection','button press','observed count 1','window screenshot'],screenshotHash:digest(Buffer.from(bytes,'base64'))};
  }finally{await control?.close();if(proc&&!proc.killed)proc.kill();if(fixture)await fs.rm(fixture,{recursive:true,force:true});await fs.rm(bridge.scratch,{recursive:true,force:true});}
 }
 function createExperienceApi({vscode,view,storage,makeBrowser,desktop,chrome}){
- let busy=false;const name='cursor.controlTowerExperience.v1';
+ let busy=false;const name='cursor.integrationExperience.v1';
  const root=id=>vscode.workspace.isTrusted&&!vscode.env.remoteName&&vscode.workspace.workspaceFolders?.some(f=>f.uri.toString()===id);
  return Object.freeze({version:1,async authorize({workspaceUri,scope,mode}){
   assert(root(workspaceUri)&&/^[a-f0-9]{64}$/.test(scope)&&['persist','resume'].includes(mode),'Trusted local workspace and scope required');
   const binding={workspaceUri,scope},valid=()=>root(workspaceUri)&&!view.turnActive&&view.computerMode==='off'&&JSON.stringify(storage.get(name))===JSON.stringify(binding);
-  if(mode==='persist'&&JSON.stringify(storage.get(name))!==JSON.stringify(binding)){const yes=await vscode.window.showWarningMessage('Allow Control Tower to run isolated browser tests on exact-revision HTML fixtures and a disposable desktop diagnostic for this workspace? No existing tabs, arbitrary local origins, credentials, external apps or deployment access. Scope is revoked if the authorized workspace changes.',{modal:true},'Allow scoped testing');assert(yes==='Allow scoped testing','Experience authorization declined');await storage.update(name,binding);}
+  if(mode==='persist'&&JSON.stringify(storage.get(name))!==JSON.stringify(binding)){const yes=await vscode.window.showWarningMessage('Allow an authorized integration to run isolated browser tests on exact-revision HTML fixtures and a disposable desktop diagnostic for this workspace? No existing tabs, arbitrary local origins, credentials, external apps or deployment access. Scope is revoked if the authorized workspace changes.',{modal:true},'Allow scoped testing');assert(yes==='Allow scoped testing','Experience authorization declined');await storage.update(name,binding);}
   assert(valid(),'Scoped experience permission missing or Cursor busy');const seen=new Set();
   const run=async f=>{assert(valid()&&!busy,'Experience connection unavailable or busy');busy=true;try{const result=await f();assert(valid(),'Experience scope changed');return result;}finally{busy=false;}};
   return Object.freeze({diagnose:()=>run(async()=>{let browser, native;try{browser={status:'PASS',checks:await chrome()};}catch(e){browser={status:'UNAVAILABLE',reason:String(e.message).slice(0,300)};}try{native=await desktop();}catch(e){native={status:'UNAVAILABLE',reason:String(e.message).slice(0,300)};}return {browser,desktop:native,observedAt:new Date().toISOString()};}),runBrowser:spec=>run(async()=>{scenario(spec);assert(!seen.has(spec.requestId),'Duplicate experience assignment');seen.add(spec.requestId);return runBrowser(spec,{makeBrowser});})});
